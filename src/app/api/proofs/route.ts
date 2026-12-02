@@ -69,11 +69,11 @@ export async function POST(request: Request) {
       [pioneer.uid, pioneer.username],
     );
 
-    const proof = await client.query<{ id: string; status: string; created_at: string }>(
+    const proof = await client.query<{ id: string; status: string; created_at: string; reviewer_quorum: number }>(
       `INSERT INTO proof_requests
        (creator_id, title, description, category, scope, evidence_requirements, evidence_notes, status)
        VALUES ($1, $2, $3, $4, $5::jsonb, '[]'::jsonb, $6, 'PENDING')
-       RETURNING id, status, created_at`,
+       RETURNING id, status, created_at, reviewer_quorum`,
       [
         user.rows[0].id,
         parsed.data.title,
@@ -83,16 +83,50 @@ export async function POST(request: Request) {
         parsed.data.evidenceNotes,
       ],
     );
+    const reviewerCandidates = await client.query<{ id: string }>(
+      `SELECT u.id
+       FROM users u
+       WHERE u.id <> $1
+         AND NOT EXISTS (
+           SELECT 1 FROM verification_assignments va
+           WHERE va.proof_request_id = $2 AND va.reviewer_id = u.id
+         )
+       ORDER BY u.reputation_score DESC, u.created_at ASC
+       LIMIT $3
+       FOR UPDATE SKIP LOCKED`,
+      [user.rows[0].id, proof.rows[0].id, proof.rows[0].reviewer_quorum],
+    );
+
+    for (const candidate of reviewerCandidates.rows) {
+      await client.query(
+        "INSERT INTO verification_assignments (proof_request_id, reviewer_id, status, due_at) VALUES ($1, $2, 'ASSIGNED', now() + interval '48 hours') ON CONFLICT (proof_request_id, reviewer_id) DO NOTHING",
+        [proof.rows[0].id, candidate.id],
+      );
+    }
+
+    const assignedCount = reviewerCandidates.rowCount ?? 0;
+    if (assignedCount > 0) {
+      await client.query(
+        "UPDATE proof_requests SET status = 'UNDER_REVIEW', updated_at = now() WHERE id = $1",
+        [proof.rows[0].id],
+      );
+    }
     await client.query("COMMIT");
 
     return NextResponse.json({
       success: true,
       proof: {
         id: proof.rows[0].id,
-        status: proof.rows[0].status,
+        status: assignedCount > 0 ? "UNDER_REVIEW" : proof.rows[0].status,
         createdAt: proof.rows[0].created_at,
       },
-      notice: "Your claim is registered. You can now attach supporting evidence through the private Evidence Vault. Independent reviewer assignment is not enabled yet.",
+      reviewerAssignment: {
+        assigned: assignedCount,
+        required: Number(proof.rows[0].reviewer_quorum),
+      },
+      notice: assignedCount > 0
+        ? "Your claim is registered. Independent reviewers have been assigned. You can now attach supporting evidence through the private Evidence Vault."
+        : "Your claim is registered. No eligible independent reviewers are available yet. You can attach supporting evidence through the private Evidence Vault; the claim remains pending until reviewers are available.",
     }, { status: 201 });
   } catch {
     await client.query("ROLLBACK").catch(() => undefined);
