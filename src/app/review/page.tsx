@@ -33,7 +33,7 @@ export default function ReviewPage() {
   const [selected, setSelected] = useState<Assignment | null>(null);
   const [decision, setDecision] = useState<"CONFIRM" | "REJECT" | "INCONCLUSIVE">("CONFIRM");
   const [rationale, setRationale] = useState("");
-  const [evidenceReferences, setEvidenceReferences] = useState<string[]>([]);
+  const [evidenceReferences, setEvidenceReferences] = useState<string[]>([]);\n  const [evidenceUrls, setEvidenceUrls] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -55,7 +55,7 @@ export default function ReviewPage() {
     } finally { setBusy(false); }
   }
 
-  function toggleEvidence(id: string) {
+  async function requestEvidenceUrl(id: string) {\n    setError("");\n    try {\n      const response = await fetch(`/api/reviews/evidence/${id}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });\n      const data = await response.json() as { success: boolean; url?: string; error?: string };\n      if (!response.ok || !data.success || !data.url) throw new Error(data.error ?? "Evidence could not be opened.");\n      setEvidenceUrls((current) => ({ ...current, [id]: data.url as string }));\n    } catch (cause) { setError(cause instanceof Error ? cause.message : "Evidence could not be opened."); }\n  }\n\n  function toggleEvidence(id: string) {
     setEvidenceReferences((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
@@ -114,7 +114,7 @@ export default function ReviewPage() {
                 <div className="evidence-notes"><span className="panel-kicker">SUBMITTER'S EVIDENCE NOTES</span><p>{selected.evidence_notes}</p></div>
                 <div className="evidence-list"><span className="panel-kicker">AVAILABLE EVIDENCE REFERENCES</span>
                   {selected.evidence.length === 0 ? <p className="form-help">No uploaded evidence is currently available. Review the claim cautiously.</p> :
-                    selected.evidence.map((item) => <label key={item.id} className="evidence-choice"><input type="checkbox" checked={evidenceReferences.includes(item.id)} onChange={() => toggleEvidence(item.id)} /><span>{item.mediaType} · {(item.byteSize / 1024).toFixed(1)} KB</span><code>{item.id.slice(0, 8)}…</code></label>)}
+                    selected.evidence.map((item) => <label key={item.id} className="evidence-choice"><input type="checkbox" checked={evidenceReferences.includes(item.id)} onChange={() => toggleEvidence(item.id)} /><span>{item.mediaType} · {(item.byteSize / 1024).toFixed(1)} KB</span><code>{item.id.slice(0, 8)}…</code>{evidenceUrls[item.id] ? <a className="evidence-open" href={evidenceUrls[item.id]} target="_blank" rel="noreferrer">OPEN FILE ↗</a> : <button className="evidence-open" type="button" onClick={() => requestEvidenceUrl(item.id)}>GET SECURE LINK</button>}</label>)}
                 </div>
                 <form className="proof-form review-form" onSubmit={submitReview}>
                   <label>Independent decision<select value={decision} onChange={(event) => setDecision(event.target.value as typeof decision)}><option value="CONFIRM">Confirm claim</option><option value="REJECT">Reject claim</option><option value="INCONCLUSIVE">Inconclusive</option></select></label>
