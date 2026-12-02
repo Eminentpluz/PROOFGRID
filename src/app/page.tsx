@@ -41,7 +41,7 @@ export default function HomePage() {
         <h1>Proof you can<br />build on.</h1>
         <p className="hero-copy">A peer-to-peer network turning real-world observations into independently reviewed, reusable proofs. Evidence first. Human consensus. Auditable outcomes.</p>
         <p className="notice">STAGING ENVIRONMENT · TEST PI ONLY · NO REAL-VALUE TRANSACTIONS</p>
-        <div className="hero-actions"><Link className="submit-button" href="/submit">SUBMIT A PROOF <span aria-hidden="true">↗</span></Link><span className="action-note">Pi sign-in required to register a claim</span></div>
+        <div className="hero-actions"><Link className="submit-button" href="/submit">SUBMIT A PROOF <span aria-hidden="true">↗</span></Link><Link className="review-link" href="/review">OPEN REVIEWER WORKSPACE ↗</Link><span className="action-note">Pi sign-in required to register a claim or review</span></div>
         {error && <p className="error" role="alert">{error}</p>}
       </section>
       <section className="dashboard-grid" aria-label="Network dashboard">
