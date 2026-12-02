@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import EvidenceUpload from "@/components/EvidenceUpload";
+import { initializePiSDK } from "@/lib/pi-client";
 
 type SubmissionResult = {
   success: boolean;
@@ -32,8 +33,8 @@ export default function SubmitProofPage() {
 
     const formElement = event.currentTarget;
     try {
-      if (!window.Pi) throw new Error("Open PROOFGRID inside Pi Browser or Pi Sandbox to sign in.");
-      const auth = await window.Pi.authenticate(["username"], () => undefined);
+      const pi = await initializePiSDK();
+      const auth = await pi.authenticate(["username"], () => undefined);
       const form = new FormData(formElement);
       const payload = {
         accessToken: auth.accessToken,
