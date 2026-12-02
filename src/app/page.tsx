@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
+import { initializePiSDK } from "@/lib/pi-client";
 
 type PiLoginResponse = { success: boolean; user?: { uid: string; username: string }; error?: string };
 type NetworkOverview = { success: boolean; stats: { totalProofs: number; verifiedProofs: number; underReview: number; activeReviewers: number }; activity: { type: string; proofId: string; occurredAt: string; evidenceHash: string | null }[] };
@@ -33,10 +34,10 @@ export default function HomePage() {
 
   async function signInWithPi() {
     setError(null);
-    if (!window.Pi) { setError("Pi SDK is not available. Open this app through the Pi Sandbox."); return; }
     setBusy(true);
     try {
-      const auth = await window.Pi.authenticate(["username"], () => undefined);
+      const pi = await initializePiSDK();
+      const auth = await pi.authenticate(["username"], () => undefined);
       const response = await fetch("/api/pi/auth", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accessToken: auth.accessToken }),
