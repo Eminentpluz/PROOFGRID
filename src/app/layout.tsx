@@ -13,19 +13,12 @@ export const viewport: Viewport = {
   initialScale: 1,
   viewportFit: "cover",
 };
-const sandbox = process.env.NEXT_PUBLIC_PI_SANDBOX !== "false";
 
 export default function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
     <html lang="en">
       <body>
         <Script src="https://sdk.minepi.com/pi-sdk.js" strategy="beforeInteractive" />
-        <Script id="pi-sdk-init" strategy="afterInteractive">
-          {`if (window.Pi && !window.__PROOFGRID_PI_INITIALIZED__) {
-            window.Pi.init({ version: "2.0", sandbox: ${sandbox} });
-            window.__PROOFGRID_PI_INITIALIZED__ = true;
-          }`}
-        </Script>
         {children}
       </body>
     </html>
