@@ -31,7 +31,7 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       await db.query("UPDATE evidence SET status = 'QUARANTINED' WHERE id = $1", [id]);
       return NextResponse.json({ success: false, error: "Uploaded file failed integrity checks and has been quarantined." }, { status: 422 });
     }
-    await db.query("UPDATE evidence SET status = 'AVAILABLE' WHERE id = $1", [id]);
+    await db.query("UPDATE evidence SET status = 'AVAILABLE', metadata = metadata || jsonb_build_object('integrityVerifiedAt', now()) WHERE id = $1", [id]);
     return NextResponse.json({ success: true, evidence: { id, status: "AVAILABLE", sha256: expected.content_sha256, byteSize: Number(expected.byte_size), mediaType: expected.media_type } });
   } catch { return NextResponse.json({ success: false, error: "Evidence could not be verified. Retry after upload completes." }, { status: 503 }); }
   finally { db.release(); }
