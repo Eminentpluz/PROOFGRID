@@ -87,3 +87,6 @@ h1 { margin:13px 0 10px; font-size:clamp(30px,5vw,48px); line-height:1.08; lette
  .review-facts { grid-template-columns:1fr; }
  .review-link { width:100%; text-align:center; padding:12px; border:1px solid var(--line); border-radius:9px; }
 }
+
+.evidence-choice input { width:auto; padding:0; border:0; background:transparent; flex:0 0 auto; }
+.evidence-open { color:#9bcaff; background:transparent; border:0; padding:4px; font:9px 'DM Mono',monospace; white-space:nowrap; }
