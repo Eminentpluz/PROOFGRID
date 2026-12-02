@@ -8,7 +8,7 @@ export const metadata: Metadata = {
   applicationName: "PROOFGRID",
 };
 export const viewport: Viewport = {
-  themeColor: "#080d18",
+  themeColor: "#07060d",
   width: "device-width",
   initialScale: 1,
   viewportFit: "cover",
