@@ -28,7 +28,13 @@ export async function createEvidenceUpload(input: { proofId: string; mediaType: 
   const uploadUrl = await getSignedUrl(client(), command, { expiresIn: 300, unhoistableHeaders: new Set(["x-amz-checksum-sha256"]) });
   return { key, uploadUrl, requiredHeaders: { "Content-Type": input.mediaType, "x-amz-checksum-sha256": checksum }, expiresIn: 300 };
 }
-export async function createEvidenceDownload(key: string) {\n  const c = config();\n  const command = new GetObjectCommand({ Bucket: c.bucket, Key: key });\n  return { url: await getSignedUrl(client(), command, { expiresIn: 300 }), expiresIn: 300 };\n}\n\nexport async function inspectStoredEvidence(key: string) {
+export async function createEvidenceDownload(key: string) {
+  const c = config();
+  const command = new GetObjectCommand({ Bucket: c.bucket, Key: key });
+  return { url: await getSignedUrl(client(), command, { expiresIn: 300 }), expiresIn: 300 };
+}
+
+export async function inspectStoredEvidence(key: string) {
   const c = config();
   const result = await client().send(new HeadObjectCommand({ Bucket: c.bucket, Key: key, ChecksumMode: "ENABLED" }));
   return { byteSize: result.ContentLength, mediaType: result.ContentType, sha256: result.ChecksumSHA256 };
