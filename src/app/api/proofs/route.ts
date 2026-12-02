@@ -92,7 +92,7 @@ export async function POST(request: Request) {
         status: proof.rows[0].status,
         createdAt: proof.rows[0].created_at,
       },
-      notice: "Your claim is registered. Supporting file upload and reviewer assignment are not yet enabled.",
+      notice: "Your claim is registered. You can now attach supporting evidence through the private Evidence Vault. Independent reviewer assignment is not enabled yet.",
     }, { status: 201 });
   } catch {
     await client.query("ROLLBACK").catch(() => undefined);
