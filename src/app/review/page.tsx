@@ -33,7 +33,8 @@ export default function ReviewPage() {
   const [selected, setSelected] = useState<Assignment | null>(null);
   const [decision, setDecision] = useState<"CONFIRM" | "REJECT" | "INCONCLUSIVE">("CONFIRM");
   const [rationale, setRationale] = useState("");
-  const [evidenceReferences, setEvidenceReferences] = useState<string[]>([]);\n  const [evidenceUrls, setEvidenceUrls] = useState<Record<string, string>>({});
+  const [evidenceReferences, setEvidenceReferences] = useState<string[]>([]);
+  const [evidenceUrls, setEvidenceUrls] = useState<Record<string, string>>({});
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -55,7 +56,17 @@ export default function ReviewPage() {
     } finally { setBusy(false); }
   }
 
-  async function requestEvidenceUrl(id: string) {\n    setError("");\n    try {\n      const response = await fetch(`/api/reviews/evidence/${id}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });\n      const data = await response.json() as { success: boolean; url?: string; error?: string };\n      if (!response.ok || !data.success || !data.url) throw new Error(data.error ?? "Evidence could not be opened.");\n      setEvidenceUrls((current) => ({ ...current, [id]: data.url as string }));\n    } catch (cause) { setError(cause instanceof Error ? cause.message : "Evidence could not be opened."); }\n  }\n\n  function toggleEvidence(id: string) {
+  async function requestEvidenceUrl(id: string) {
+    setError("");
+    try {
+      const response = await fetch(`/api/reviews/evidence/${id}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      const data = await response.json() as { success: boolean; url?: string; error?: string };
+      if (!response.ok || !data.success || !data.url) throw new Error(data.error ?? "Evidence could not be opened.");
+      setEvidenceUrls((current) => ({ ...current, [id]: data.url as string }));
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Evidence could not be opened."); }
+  }
+
+  function toggleEvidence(id: string) {
     setEvidenceReferences((current) => current.includes(id) ? current.filter((item) => item !== id) : [...current, id]);
   }
 
