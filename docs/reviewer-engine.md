@@ -2,11 +2,9 @@
 
 ## Assignment
 
-POST /api/reviews/assign requires the server-only `PROOFGRID_INTERNAL_API_KEY` in the `x-proofgrid-internal-key` header and a JSON body containing `proofId`.
+Reviewer assignment is attempted automatically inside the authenticated proof-submission transaction. The server selects existing users other than the claim creator, prioritizing reputation and then account age. Assignments are unique per proof/reviewer and have a 48-hour due time.
 
-The assignment service selects existing users other than the claim creator, prioritizing reputation and then account age. It does not invent reviewer identities. Assignments are unique per proof/reviewer and have a 48-hour due time. If fewer eligible users exist than the proof quorum, the proof remains under review with the available assignments; an operator may invoke assignment again after more users join.
-
-Do not expose the internal key in browser code or public client requests. A trusted server-side worker or operator must call this endpoint.
+If no eligible independent reviewers exist when a claim is submitted, the claim remains PENDING. No reviewer identities are fabricated. A later assignment retry/queue worker is a follow-up capability; it is not currently implemented.
 
 ## Review submission
 
@@ -17,6 +15,6 @@ After each review, the server recalculates consensus using the versioned determi
 ## Important limitations
 
 - The first release uses existing registered users as the reviewer pool; reviewer opt-in, workload limits, Sybil resistance, and reputation rewards are not implemented.
-- Assignment invocation is a trusted server operation, not a public endpoint.
+- Assignment is attempted once when a proof is submitted. A retry/queue mechanism for claims that initially have no eligible reviewers remains to be built.
 - No live Pi authentication or end-to-end review flow has been tested yet.
 - Consensus is human-review based. AI analysis is not used to decide truth.
