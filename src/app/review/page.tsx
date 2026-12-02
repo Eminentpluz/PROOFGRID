@@ -122,7 +122,7 @@ export default function ReviewPage() {
                 <h2>{selected.title}</h2>
                 <p className="review-description">{selected.description}</p>
                 <div className="review-facts"><div><span>LOCATION</span><strong>{selected.scope?.location ?? "Not supplied"}</strong></div><div><span>OBSERVED</span><strong>{selected.scope?.observedAt ? formatDate(selected.scope.observedAt) : "Not supplied"}</strong></div><div><span>DEADLINE</span><strong>{formatDate(selected.due_at)}</strong></div></div>
-                <div className="evidence-notes"><span className="panel-kicker">SUBMITTER'S EVIDENCE NOTES</span><p>{selected.evidence_notes}</p></div>
+                <div className="evidence-notes"><span className="panel-kicker">SUBMITTER&apos;S EVIDENCE NOTES</span><p>{selected.evidence_notes}</p></div>
                 <div className="evidence-list"><span className="panel-kicker">AVAILABLE EVIDENCE REFERENCES</span>
                   {selected.evidence.length === 0 ? <p className="form-help">No uploaded evidence is currently available. Review the claim cautiously.</p> :
                     selected.evidence.map((item) => <label key={item.id} className="evidence-choice"><input type="checkbox" checked={evidenceReferences.includes(item.id)} onChange={() => toggleEvidence(item.id)} /><span>{item.mediaType} · {(item.byteSize / 1024).toFixed(1)} KB</span><code>{item.id.slice(0, 8)}…</code>{evidenceUrls[item.id] ? <a className="evidence-open" href={evidenceUrls[item.id]} target="_blank" rel="noreferrer">OPEN FILE ↗</a> : <button className="evidence-open" type="button" onClick={() => requestEvidenceUrl(item.id)}>GET SECURE LINK</button>}</label>)}
