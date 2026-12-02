@@ -1,8 +1,16 @@
 "use client";
+
 import { useState } from "react";
 import Link from "next/link";
 
 type PiLoginResponse = { success: boolean; user?: { uid: string; username: string }; error?: string };
+
+const categories = [
+  { icon: "⌁", name: "Infrastructure", detail: "Roads, flooding, public works", count: "01" },
+  { icon: "✳", name: "Essential services", detail: "Power, fuel, service access", count: "02" },
+  { icon: "▦", name: "Local commerce", detail: "Business and product status", count: "03" },
+  { icon: "◈", name: "Public projects", detail: "Construction and progress", count: "04" },
+];
 
 export default function HomePage() {
   const [username, setUsername] = useState<string | null>(null);
@@ -16,8 +24,8 @@ export default function HomePage() {
     try {
       const auth = await window.Pi.authenticate(["username"], () => undefined);
       const response = await fetch("/api/pi/auth", {
-        method:"POST", headers:{"Content-Type":"application/json"},
-        body:JSON.stringify({accessToken:auth.accessToken}),
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ accessToken: auth.accessToken }),
       });
       const result = await response.json() as PiLoginResponse;
       if (!response.ok || !result.success || !result.user) throw new Error(result.error ?? "Pi sign-in could not be verified.");
@@ -28,51 +36,100 @@ export default function HomePage() {
   }
 
   return (
-    <main className="shell">
-      <header className="topbar">
-        <Link className="brand" href="/" aria-label="PROOFGRID home"><span className="brand-mark">P</span><span>PROOFGRID</span></Link>
-        <div className="top-actions">
-          <span className="network-pill"><i className="dot" /> PI TESTNET</span>
-          <button className="login-button" onClick={signInWithPi} disabled={busy}>{busy ? "CONNECTING..." : username ? `π ${username}` : "SIGN IN WITH PI"}</button>
+    <main className="pg-app">
+      <aside className="pg-sidebar">
+        <Link className="pg-logo" href="/" aria-label="PROOFGRID home"><span className="pg-logo-symbol">P</span><span>PROOF<span className="pg-logo-accent">GRID</span></span></Link>
+        <div className="pg-side-label">WORKSPACE</div>
+        <nav className="pg-nav" aria-label="Main navigation">
+          <a className="pg-nav-item active" href="#overview"><span>◫</span> Overview</a>
+          <Link className="pg-nav-item" href="/submit"><span>＋</span> Submit a proof</Link>
+          <Link className="pg-nav-item" href="/review"><span>◈</span> Review workspace</Link>
+        </nav>
+        <div className="pg-side-label pg-side-label-spaced">PROOF NETWORK</div>
+        <nav className="pg-nav" aria-label="Proof network">
+          <a className="pg-nav-item" href="#categories"><span>▦</span> Categories</a>
+          <a className="pg-nav-item" href="#process"><span>⌘</span> How it works</a>
+        </nav>
+        <div className="pg-sidebar-bottom">
+          <div className="pg-network-card"><span className="pg-live-dot" /><div><strong>Pi Testnet</strong><small>Staging environment</small></div><span className="pg-network-arrow">↗</span></div>
+          <div className="pg-sidebar-foot">PROOFGRID <span>BUILD 0.1</span></div>
         </div>
-      </header>
-      <section className="hero">
-        <div className="eyebrow">DECENTRALIZED REAL-WORLD VERIFICATION</div>
-        <h1>Proof you can<br />build on.</h1>
-        <p className="hero-copy">A peer-to-peer network turning real-world observations into independently reviewed, reusable proofs. Evidence first. Human consensus. Auditable outcomes.</p>
-        <p className="notice">STAGING ENVIRONMENT · TEST PI ONLY · NO REAL-VALUE TRANSACTIONS</p>
-        <div className="hero-actions"><Link className="submit-button" href="/submit">SUBMIT A PROOF <span aria-hidden="true">↗</span></Link><Link className="review-link" href="/review">OPEN REVIEWER WORKSPACE ↗</Link><span className="action-note">Pi sign-in required to register a claim or review</span></div>
-        {error && <p className="error" role="alert">{error}</p>}
-      </section>
-      <section className="dashboard-grid" aria-label="Network dashboard">
-        <article className="panel metric"><div className="panel-kicker">Network proofs</div><div className="metric-value">—</div><div className="metric-note">Awaiting live network connection</div></article>
-        <article className="panel metric"><div className="panel-kicker">Under review</div><div className="metric-value">—</div><div className="metric-note">No fabricated activity</div></article>
-        <article className="panel metric"><div className="panel-kicker">Active reviewers</div><div className="metric-value">—</div><div className="metric-note">Live data not connected</div></article>
-        <article className="panel metric"><div className="panel-kicker">Pi network</div><div className="metric-value" style={{fontSize:18}}>TESTNET</div><div className="metric-note">Staging · Test Pi</div></article>
-        <article className="panel main-panel">
-          <div className="panel-head"><span className="panel-title">Proof activity</span><span className="panel-kicker">LIVE FEED · NOT CONNECTED</span></div>
-          <div className="empty-state"><div className="empty-icon">⌁</div><div className="empty-title">The network is being initialized</div><p className="empty-copy">Verified claims and review events will appear here once the proof submission and consensus services are connected.</p></div>
-        </article>
-        <article className="panel side-panel">
-          <div className="panel-head"><span className="panel-title">Verification pipeline</span><span className="panel-kicker">CORE FLOW</span></div>
-          <div className="steps">
-            <div className="step"><div className="step-num">01</div><div><strong>Submit evidence</strong><span>Pioneers document a scoped real-world claim.</span></div></div>
-            <div className="step"><div className="step-num">02</div><div><strong>Independent review</strong><span>Eligible peers assess evidence independently.</span></div></div>
-            <div className="step"><div className="step-num">03</div><div><strong>Reach an outcome</strong><span>Consensus may verify, reject, or mark inconclusive.</span></div></div>
-            <div className="step"><div className="step-num">04</div><div><strong>Issue Proof Passport</strong><span>A versioned record is made available to developers.</span></div></div>
+      </aside>
+
+      <div className="pg-main">
+        <header className="pg-header">
+          <div className="pg-mobile-brand"><span className="pg-logo-symbol">P</span><strong>PROOF<span className="pg-logo-accent">GRID</span></strong></div>
+          <div className="pg-breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
+          <div className="pg-header-actions">
+            <span className="pg-testnet-chip"><i /> TESTNET</span>
+            <button className="pg-connect" onClick={signInWithPi} disabled={busy}>{busy ? "CONNECTING…" : username ? `π ${username}` : "CONNECT PI WALLET"}</button>
           </div>
-        </article>
-        <article className="panel wide-panel">
-          <div className="panel-head"><span className="panel-title">Proof categories</span><span className="panel-kicker">INITIAL SCOPE</span></div>
-          <div className="steps" style={{gridTemplateColumns:"repeat(auto-fit,minmax(180px,1fr))"}}>
-            <div className="step"><div className="step-num">01</div><div><strong>Infrastructure</strong><span>Road conditions, flooding, public works.</span></div></div>
-            <div className="step"><div className="step-num">02</div><div><strong>Essential services</strong><span>Power, fuel, and service availability.</span></div></div>
-            <div className="step"><div className="step-num">03</div><div><strong>Local commerce</strong><span>Business status and product availability.</span></div></div>
-            <div className="step"><div className="step-num">04</div><div><strong>Public projects</strong><span>Construction and project progress.</span></div></div>
-          </div>
-        </article>
-      </section>
-      <footer className="footer"><span>PROOFGRID · EVIDENCE FIRST</span><span>PI STAGING / TESTNET</span></footer>
+        </header>
+
+        <div className="pg-content" id="overview">
+          <section className="pg-welcome">
+            <div className="pg-welcome-copy">
+              <div className="pg-eyebrow"><span /> DECENTRALIZED VERIFICATION INFRASTRUCTURE</div>
+              <h1>Trust, built on<br /><em>verifiable reality.</em></h1>
+              <p>Turn real-world observations into independently reviewed, reusable proofs. Evidence first. Human consensus. Auditable outcomes.</p>
+              <div className="pg-hero-actions">
+                <Link className="pg-primary-btn" href="/submit">＋ <span>Submit a proof</span> <b>↗</b></Link>
+                <Link className="pg-secondary-btn" href="/review">Open review workspace <span>→</span></Link>
+              </div>
+            </div>
+            <div className="pg-orbit-art" aria-hidden="true">
+              <div className="pg-orbit-ring ring-one" /><div className="pg-orbit-ring ring-two" /><div className="pg-orbit-ring ring-three" />
+              <div className="pg-orbit-core"><span className="pg-core-check">✓</span><small>PROOF<br />VERIFIED</small></div>
+              <i className="pg-orbit-node node-one" /><i className="pg-orbit-node node-two" /><i className="pg-orbit-node node-three" />
+              <span className="pg-orbit-caption">REAL WORLD <b>×</b> ON-CHAIN TRUST</span>
+            </div>
+          </section>
+
+          <section className="pg-stats" aria-label="Network status">
+            <article className="pg-stat-card"><div className="pg-stat-top"><span>NETWORK PROOFS</span><i>◈</i></div><strong>—</strong><small>Awaiting live network data</small></article>
+            <article className="pg-stat-card"><div className="pg-stat-top"><span>UNDER REVIEW</span><i>◷</i></div><strong>—</strong><small>Live count not connected</small></article>
+            <article className="pg-stat-card"><div className="pg-stat-top"><span>ACTIVE REVIEWERS</span><i>⌘</i></div><strong>—</strong><small>Live count not connected</small></article>
+            <article className="pg-stat-card network-stat"><div className="pg-stat-top"><span>NETWORK STATUS</span><i>↗</i></div><strong><span className="pg-live-dot" /> Testnet</strong><small>Pi staging · Test Pi only</small></article>
+          </section>
+
+          <section className="pg-lower-grid">
+            <article className="pg-card pg-activity-card">
+              <div className="pg-section-head"><div><span className="pg-section-kicker">NETWORK MONITOR</span><h2>Proof activity</h2></div><span className="pg-unavailable"><i /> FEED NOT CONNECTED</span></div>
+              <div className="pg-activity-empty">
+                <div className="pg-empty-graphic"><span>⌁</span><i /><b /></div>
+                <strong>Your proof network starts here.</strong>
+                <p>Verified claims and review events will appear here when live network activity is available.</p>
+                <Link href="/submit">Create the first proof <span>↗</span></Link>
+              </div>
+            </article>
+            <article className="pg-card pg-process-card" id="process">
+              <div className="pg-section-head"><div><span className="pg-section-kicker">HOW IT WORKS</span><h2>Verification flow</h2></div><span className="pg-card-index">01 — 04</span></div>
+              <div className="pg-flow-list">
+                <div className="pg-flow-item"><span>01</span><div><strong>Submit a claim</strong><small>Document a specific real-world observation.</small></div><b>↗</b></div>
+                <div className="pg-flow-item"><span>02</span><div><strong>Independent review</strong><small>Peers assess evidence separately.</small></div><b>↗</b></div>
+                <div className="pg-flow-item"><span>03</span><div><strong>Reach consensus</strong><small>Review decisions produce an auditable outcome.</small></div><b>↗</b></div>
+                <div className="pg-flow-item"><span>04</span><div><strong>Issue Proof Passport</strong><small>Reusable, versioned proof record.</small></div><b>↗</b></div>
+              </div>
+            </article>
+          </section>
+
+          <section className="pg-card pg-categories-card" id="categories">
+            <div className="pg-section-head"><div><span className="pg-section-kicker">REAL-WORLD INTELLIGENCE</span><h2>Proof categories</h2></div><span className="pg-card-index">INITIAL SCOPE</span></div>
+            <div className="pg-category-grid">
+              {categories.map((category) => <article className="pg-category" key={category.name}><div className="pg-category-top"><span>{category.icon}</span><small>{category.count}</small></div><strong>{category.name}</strong><p>{category.detail}</p><span className="pg-category-line" /></article>)}
+            </div>
+          </section>
+          <footer className="pg-footer"><span>© PROOFGRID · EVIDENCE FIRST</span><span>PI STAGING / TESTNET <i /> TEST PI HAS NO REAL-VALUE</span></footer>
+          {error && <p className="pg-error" role="alert">{error}</p>}
+        </div>
+      </div>
+
+      <nav className="pg-mobile-dock" aria-label="Mobile navigation">
+        <a className="selected" href="#overview"><span>◫</span><small>Home</small></a>
+        <Link href="/submit"><span>＋</span><small>Submit</small></Link>
+        <Link href="/review"><span>◈</span><small>Review</small></Link>
+        <a href="#categories"><span>▦</span><small>Explore</small></a>
+      </nav>
     </main>
   );
 }
