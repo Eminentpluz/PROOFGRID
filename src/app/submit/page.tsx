@@ -81,7 +81,7 @@ export default function SubmitProofPage() {
           <label>Location<input name="location" minLength={3} maxLength={240} required placeholder="Area, city, or public landmark" /></label>
           <label>When was it observed?<input name="observedAt" type="datetime-local" required /></label>
           <label>Supporting evidence notes<textarea name="evidenceNotes" minLength={10} maxLength={1500} required rows={3} placeholder="Describe the photo, video, document, or other evidence you intend to attach." /></label>
-          <p className="form-help">This first submission stage stores evidence notes only. Secure photo/video upload is a separate step and is not enabled yet.</p>
+          <p className="form-help">After the claim is registered, you can attach supporting files through the private Evidence Vault. Uploads require Pi sign-in and configured storage.</p>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="submit-button" type="submit" disabled={busy}>{busy ? "VERIFYING & SAVING..." : "VERIFY WITH PI & SUBMIT CLAIM"}</button>
         </form>
