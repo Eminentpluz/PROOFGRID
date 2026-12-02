@@ -8,7 +8,8 @@
     "start": "next start",
     "lint": "eslint .",
     "typecheck": "tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:db": "node scripts/check-db.mjs"
   },
   "dependencies": {
     "next": "15.5.29",
