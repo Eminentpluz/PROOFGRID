@@ -21,7 +21,7 @@ export async function GET() {
            SELECT 'PROOF_SUBMITTED'::text AS event_type, id AS reference_id, created_at AS occurred_at, NULL::text AS evidence_hash
            FROM proof_requests
            UNION ALL
-           SELECT 'EVIDENCE_CHECKSUM_RECORDED', proof_request_id, received_at, content_sha256
+           SELECT 'EVIDENCE_INTEGRITY_VERIFIED', proof_request_id, COALESCE((metadata->>'integrityVerifiedAt')::timestamptz, received_at), content_sha256
            FROM evidence WHERE status = 'AVAILABLE'
            UNION ALL
            SELECT 'INDEPENDENT_REVIEW_SUBMITTED', va.proof_request_id, vs.submitted_at, NULL::text
