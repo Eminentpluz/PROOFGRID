@@ -1,6 +1,7 @@
 "use client";
 
-import { FormEvent, useState } from "react";
+import { useState } from "react";
+import type { FormEvent } from "react";
 import Link from "next/link";
 
 type SubmissionResult = {
@@ -28,10 +29,11 @@ export default function SubmitProofPage() {
     setError("");
     setResult(null);
 
+    const formElement = event.currentTarget;
     try {
       if (!window.Pi) throw new Error("Open PROOFGRID inside Pi Browser or Pi Sandbox to sign in.");
       const auth = await window.Pi.authenticate(["username"], () => undefined);
-      const form = new FormData(event.currentTarget);
+      const form = new FormData(formElement);
       const payload = {
         accessToken: auth.accessToken,
         title: String(form.get("title") ?? ""),
@@ -50,7 +52,7 @@ export default function SubmitProofPage() {
       const data = await response.json() as SubmissionResult;
       if (!response.ok || !data.success) throw new Error(data.error ?? "Submission failed.");
       setResult(data);
-      event.currentTarget.reset();
+      formElement.reset();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Submission failed.");
     } finally {
