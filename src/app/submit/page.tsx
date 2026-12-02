@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import EvidenceUpload from "@/components/EvidenceUpload";
 
 type SubmissionResult = {
   success: boolean;
@@ -91,6 +92,7 @@ export default function SubmitProofPage() {
           <p>Proof ID</p><code>{result.proof.id}</code>
           <p>Status: <strong>{result.proof.status}</strong></p>
           <p className="form-help">{result.notice}</p>
+          <EvidenceUpload proofId={result.proof.id} />
         </section>}
       </section>
       <footer className="footer"><span>PROOFGRID · EVIDENCE FIRST</span><span>PI STAGING / TESTNET</span></footer>
