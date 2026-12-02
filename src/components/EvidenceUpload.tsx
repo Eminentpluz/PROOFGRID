@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { initializePiSDK } from "@/lib/pi-client";
 
 type Props = { proofId: string };
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -21,10 +22,10 @@ export default function EvidenceUpload({ proofId }: Props) {
     if (!file) return;
     setBusy(true); setError(""); setMessage("");
     try {
-      if (!window.Pi) throw new Error("Open PROOFGRID in Pi Browser or Pi Sandbox.");
       if (!ACCEPTED.includes(file.type)) throw new Error("Choose a JPEG, PNG, WebP, MP4, MOV, or PDF file.");
       if (file.size < 1 || file.size > MAX_BYTES) throw new Error("File must be 20 MB or smaller.");
-      const auth = await window.Pi.authenticate(["username"], () => undefined);
+      const pi = await initializePiSDK();
+      const auth = await pi.authenticate(["username"], () => undefined);
       const digest = await sha256(file);
       const init = await fetch("/api/evidence/upload-url", {
         method: "POST", headers: { "Content-Type": "application/json" },
