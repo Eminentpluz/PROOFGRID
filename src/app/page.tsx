@@ -30,7 +30,7 @@ export default function HomePage() {
   return (
     <main className="shell">
       <header className="topbar">
-        <a className="brand" href="/" aria-label="PROOFGRID home"><span className="brand-mark">P</span><span>PROOFGRID</span></a>
+        <Link className="brand" href="/" aria-label="PROOFGRID home"><span className="brand-mark">P</span><span>PROOFGRID</span></Link>
         <div className="top-actions">
           <span className="network-pill"><i className="dot" /> PI TESTNET</span>
           <button className="login-button" onClick={signInWithPi} disabled={busy}>{busy ? "CONNECTING..." : username ? `π ${username}` : "SIGN IN WITH PI"}</button>
