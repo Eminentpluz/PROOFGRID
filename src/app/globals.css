@@ -1,5 +1,4 @@
 @import url("https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Manrope:wght@400;500;600;700;800&display=swap");
-@import "tailwindcss";
 :root { color-scheme: dark; --bg:#080d18; --panel:#0d1524; --line:#1d2a3e; --muted:#8290a6; --text:#f3f6fb; --blue:#55a5ff; --green:#65d6a0; }
 * { box-sizing:border-box; }
 html { min-height:100%; background:var(--bg); }
