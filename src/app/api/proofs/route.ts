@@ -71,8 +71,8 @@ export async function POST(request: Request) {
 
     const proof = await client.query<{ id: string; status: string; created_at: string }>(
       `INSERT INTO proof_requests
-       (creator_id, title, description, category, scope, evidence_requirements, status)
-       VALUES ($1, $2, $3, $4, $5::jsonb, $6::jsonb, 'PENDING')
+       (creator_id, title, description, category, scope, evidence_requirements, evidence_notes, status)
+       VALUES ($1, $2, $3, $4, $5::jsonb, '[]'::jsonb, $6, 'PENDING')
        RETURNING id, status, created_at`,
       [
         user.rows[0].id,
@@ -80,7 +80,7 @@ export async function POST(request: Request) {
         parsed.data.description,
         parsed.data.category,
         JSON.stringify({ location: parsed.data.location, observedAt: parsed.data.observedAt }),
-        JSON.stringify([{ type: "SUPPORTING_EVIDENCE", notes: parsed.data.evidenceNotes, binaryUpload: "NOT_YET_ATTACHED" }]),
+        parsed.data.evidenceNotes,
       ],
     );
     await client.query("COMMIT");
