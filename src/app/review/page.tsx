@@ -3,6 +3,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
+import { initializePiSDK } from "@/lib/pi-client";
 
 type EvidenceItem = { id: string; mediaType: string; byteSize: number; receivedAt: string };
 type Assignment = {
@@ -42,8 +43,8 @@ export default function ReviewPage() {
   async function loadQueue() {
     setBusy(true); setError(""); setMessage("");
     try {
-      if (!window.Pi) throw new Error("Open PROOFGRID in Pi Browser or Pi Sandbox to sign in.");
-      const auth = await window.Pi.authenticate(["username"], () => undefined);
+      const pi = await initializePiSDK();
+      const auth = await pi.authenticate(["username"], () => undefined);
       const response = await fetch("/api/reviews", { headers: { Authorization: `Bearer ${auth.accessToken}` }, cache: "no-store" });
       const data = await response.json() as QueueResponse;
       if (!response.ok || !data.success) throw new Error(data.error ?? "Could not load reviewer assignments.");
