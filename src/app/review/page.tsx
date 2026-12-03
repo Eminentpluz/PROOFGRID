@@ -20,7 +20,7 @@ type Assignment = {
   created_at: string;
   evidence: EvidenceItem[];
 };
-type QueueResponse = { success: boolean; reviewer?: string; assignments?: Assignment[]; error?: string };
+type QueueResponse = { success: boolean; reviewer?: string; assignments?: Assignment[]; reviewerEnabled?: boolean; notice?: string; error?: string };
 
 function formatDate(value: string | null) {
   if (!value) return "No deadline";
@@ -51,6 +51,7 @@ export default function ReviewPage() {
       setToken(auth.accessToken);
       setReviewer(data.reviewer ?? auth.user.username);
       setAssignments(data.assignments ?? []);
+      setMessage(data.notice ?? "");
       setSelected(null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Pi sign-in failed.");
