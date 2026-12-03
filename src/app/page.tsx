@@ -124,7 +124,7 @@ export default function HomePage() {
           <section className="pg-card pg-categories-card" id="categories">
             <div className="pg-section-head"><div><span className="pg-section-kicker">WEB3 VERIFICATION</span><h2>Proof categories</h2></div><span className="pg-card-index">INITIAL SCOPE</span></div>
             <div className="pg-category-grid">
-              {categories.map((category) => <article className="pg-category" key={category.name}><div className="pg-category-top"><span>{category.icon}</span><small>{category.count}</small></div><strong>{category.name}</strong><p>{category.detail}</p><span className="pg-category-line" /></article>)}
+              {categories.map((category) => <article className="pg-category" key={category.name}><div className="pg-category-top"><span>{category.icon}</span><small>{category.count}</small></div><strong>{category.label}</strong><p>{category.detail}</p><span className="pg-category-line" /></article>)}
             </div>
           </section>
           <footer className="pg-footer"><span>© PROOFGRID · EVIDENCE FIRST</span><span>PI STAGING / TESTNET <i /> TEST PI HAS NO REAL-VALUE</span></footer>
