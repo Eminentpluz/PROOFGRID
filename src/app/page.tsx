@@ -3,17 +3,13 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { initializePiSDK } from "@/lib/pi-client";
+import { PROOF_CATEGORIES } from "@/lib/proof-categories";
 
 type PiLoginResponse = { success: boolean; user?: { uid: string; username: string }; error?: string };
 type NetworkOverview = { success: boolean; stats: { totalProofs: number; verifiedProofs: number; underReview: number; activeReviewers: number }; activity: { type: string; proofId: string; occurredAt: string; evidenceHash: string | null }[] };
 const activityLabels: Record<string, string> = { PROOF_SUBMITTED: "Proof submitted", EVIDENCE_INTEGRITY_VERIFIED: "Evidence integrity verified", INDEPENDENT_REVIEW_SUBMITTED: "Independent review submitted", PROOF_PASSPORT_ISSUED: "Proof Passport issued" };
 
-const categories = [
-  { icon: "⌁", name: "Infrastructure", detail: "Roads, flooding, public works", count: "01" },
-  { icon: "✳", name: "Essential services", detail: "Power, fuel, service access", count: "02" },
-  { icon: "▦", name: "Local commerce", detail: "Business and product status", count: "03" },
-  { icon: "◈", name: "Public projects", detail: "Construction and progress", count: "04" },
-];
+const categories = PROOF_CATEGORIES;
 
 export default function HomePage() {
   const [username, setUsername] = useState<string | null>(null);
@@ -126,7 +122,7 @@ export default function HomePage() {
           </section>
 
           <section className="pg-card pg-categories-card" id="categories">
-            <div className="pg-section-head"><div><span className="pg-section-kicker">REAL-WORLD INTELLIGENCE</span><h2>Proof categories</h2></div><span className="pg-card-index">INITIAL SCOPE</span></div>
+            <div className="pg-section-head"><div><span className="pg-section-kicker">WEB3 VERIFICATION</span><h2>Proof categories</h2></div><span className="pg-card-index">INITIAL SCOPE</span></div>
             <div className="pg-category-grid">
               {categories.map((category) => <article className="pg-category" key={category.name}><div className="pg-category-top"><span>{category.icon}</span><small>{category.count}</small></div><strong>{category.name}</strong><p>{category.detail}</p><span className="pg-category-line" /></article>)}
             </div>
