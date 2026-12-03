@@ -86,6 +86,7 @@ export async function POST(request: Request) {
     const reviewerCandidates = await client.query<{ id: string }>(
       `SELECT u.id
        FROM users u
+       JOIN reviewer_profiles rp ON rp.user_id = u.id AND rp.enabled = TRUE
        WHERE u.id <> $1
          AND NOT EXISTS (
            SELECT 1 FROM verification_assignments va
@@ -93,7 +94,7 @@ export async function POST(request: Request) {
          )
        ORDER BY u.reputation_score DESC, u.created_at ASC
        LIMIT $3
-       FOR UPDATE SKIP LOCKED`,
+       FOR UPDATE OF u SKIP LOCKED`,
       [user.rows[0].id, proof.rows[0].id, proof.rows[0].reviewer_quorum],
     );
 
