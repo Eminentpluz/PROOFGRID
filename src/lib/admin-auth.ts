@@ -22,12 +22,17 @@ export async function verifyPiAccessToken(accessToken: string): Promise<PiIdenti
 export async function getAdminRole(identity: PiIdentity): Promise<AdminRole | null> {
   const ownerUid = process.env.PROOFGRID_OWNER_PI_UID?.trim();
   if (ownerUid && identity.uid === ownerUid) return "OWNER";
-  const pool = getDbPool();
-  const result = await pool.query<{ role: AdminRole }>(
-    "SELECT role FROM admin_users WHERE pi_uid = $1 LIMIT 1",
-    [identity.uid],
-  );
-  return result.rows[0]?.role ?? null;
+  try {
+    const pool = getDbPool();
+    const result = await pool.query<{ role: AdminRole }>(
+      "SELECT role FROM admin_users WHERE pi_uid = $1 LIMIT 1",
+      [identity.uid],
+    );
+    return result.rows[0]?.role ?? null;
+  } catch {
+    // A missing migration must fail closed, while still allowing the owner to retrieve their own Pi UID.
+    return null;
+  }
 }
 
 export function getBearerToken(request: Request): string {
