@@ -63,7 +63,7 @@ export default function AdminPage() {
 
   return (
     <main className="admin-shell">
-      <header className="admin-topbar"><Link className="brand" href="/"><span className="brand-mark">P</span><span>PROOFGRID</span></Link><span className="network-pill"><i className="dot" /> PI TESTNET · ADMIN</span></header>
+      <header className="admin-topbar"><Link className="brand" href="/"><img className="brand-mark" src="/proofgrid-mark.svg" alt="" /><span>PROOFGRID</span></Link><span className="network-pill"><i className="dot" /> PI TESTNET · ADMIN</span></header>
       <section className="admin-hero"><div className="eyebrow">SECURE OPERATIONS</div><h1>Administration.</h1><p className="hero-copy">Manage claim operations, reviewer eligibility and platform access. Independent consensus remains the only path to a verified outcome.</p>
         {!data && <div className="panel admin-login"><div><div className="panel-kicker">RESTRICTED WORKSPACE</div><strong>Owner and authorised staff only</strong><p className="empty-copy">Sign in with the Pi account registered for administrator access.</p></div><button className="login-button" onClick={signIn} disabled={busy}>{busy ? "VERIFYING…" : "SIGN IN WITH PI"}</button></div>}
         {error && <p className="error" role="alert">{error}</p>}
