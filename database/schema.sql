@@ -7,7 +7,7 @@ CREATE TYPE proof_status AS ENUM (
 );
 
 CREATE TYPE evidence_status AS ENUM ('UPLOADING', 'AVAILABLE', 'QUARANTINED', 'REJECTED');
-CREATE TYPE review_decision AS ENUM ('SUPPORTS', 'CONTRADICTS', 'INSUFFICIENT');
+CREATE TYPE review_decision AS ENUM ('CONFIRM', 'REJECT', 'INCONCLUSIVE');
 CREATE TYPE assignment_status AS ENUM ('ASSIGNED', 'SUBMITTED', 'EXPIRED', 'CANCELLED');
 
 CREATE TABLE users (
@@ -27,6 +27,7 @@ CREATE TABLE proof_requests (
   category TEXT NOT NULL,
   scope JSONB NOT NULL DEFAULT '{}'::jsonb,
   evidence_requirements JSONB NOT NULL DEFAULT '[]'::jsonb,
+  evidence_notes TEXT NOT NULL CHECK (length(evidence_notes) BETWEEN 10 AND 1500),
   reviewer_quorum SMALLINT NOT NULL DEFAULT 3 CHECK (reviewer_quorum BETWEEN 2 AND 15),
   status proof_status NOT NULL DEFAULT 'PENDING',
   deadline_at TIMESTAMPTZ,
