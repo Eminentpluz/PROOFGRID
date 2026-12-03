@@ -44,7 +44,8 @@ export async function GET(request: Request) {
     // Backfill eligible pending claims so older claims are not stranded.
     const pending = await client.query<{ id: string }>(
       `SELECT pr.id FROM proof_requests pr
-       WHERE pr.status = 'PENDING' AND pr.creator_id <> $1
+       WHERE pr.status IN ('PENDING', 'UNDER_REVIEW') AND pr.creator_id <> $1
+         AND (SELECT COUNT(*) FROM verification_assignments existing WHERE existing.proof_request_id = pr.id AND existing.status IN ('ASSIGNED', 'SUBMITTED')) < pr.reviewer_quorum
          AND NOT EXISTS (SELECT 1 FROM verification_assignments va WHERE va.proof_request_id = pr.id AND va.reviewer_id = $1)
        ORDER BY pr.created_at ASC LIMIT 20 FOR UPDATE SKIP LOCKED`, [reviewerId],
     );
