@@ -171,3 +171,34 @@ CREATE INDEX idx_assignments_reviewer_status ON verification_assignments(reviewe
 CREATE INDEX idx_submissions_submitted_at ON verification_submissions(submitted_at DESC);
 CREATE INDEX idx_passports_status_issued ON proof_records(status, issued_at DESC);
 CREATE INDEX idx_api_usage_key_time ON api_usage(api_key_id, occurred_at DESC);
+
+-- Administrative access and reviewer opt-in (also maintained as migration 002).
+CREATE TABLE reviewer_profiles (
+  user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+  enabled BOOLEAN NOT NULL DEFAULT TRUE,
+  opted_in_at TIMESTAMPTZ NOT NULL DEFAULT now(),
+  updated_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE admin_users (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  pi_uid TEXT NOT NULL UNIQUE,
+  display_name TEXT,
+  role TEXT NOT NULL CHECK (role IN ('ADMIN', 'MODERATOR')),
+  created_by_pi_uid TEXT NOT NULL,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE TABLE admin_audit_logs (
+  id BIGSERIAL PRIMARY KEY,
+  actor_pi_uid TEXT NOT NULL,
+  actor_name TEXT NOT NULL,
+  action TEXT NOT NULL,
+  target_type TEXT NOT NULL,
+  target_id TEXT,
+  details JSONB NOT NULL DEFAULT '{}'::jsonb,
+  created_at TIMESTAMPTZ NOT NULL DEFAULT now()
+);
+
+CREATE INDEX idx_reviewer_profiles_enabled ON reviewer_profiles(enabled, opted_in_at);
+CREATE INDEX idx_admin_audit_logs_created ON admin_audit_logs(created_at DESC);
