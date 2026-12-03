@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import Link from "next/link";
 import EvidenceUpload from "@/components/EvidenceUpload";
 import { initializePiSDK } from "@/lib/pi-client";
+import { PROOF_CATEGORIES } from "@/lib/proof-categories";
 
 type SubmissionResult = {
   success: boolean;
@@ -13,17 +14,12 @@ type SubmissionResult = {
   error?: string;
 };
 
-const categories = [
-  { value: "INFRASTRUCTURE", label: "Infrastructure" },
-  { value: "ESSENTIAL_SERVICES", label: "Essential services" },
-  { value: "LOCAL_COMMERCE", label: "Local commerce" },
-  { value: "PUBLIC_PROJECTS", label: "Public projects" },
-] as const;
-
 export default function SubmitProofPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [result, setResult] = useState<SubmissionResult | null>(null);
+  const [selectedCategory, setSelectedCategory] = useState<string>(PROOF_CATEGORIES[0].value);
+  const [customCategory, setCustomCategory] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -33,6 +29,11 @@ export default function SubmitProofPage() {
 
     const formElement = event.currentTarget;
     try {
+      const category = selectedCategory === "CUSTOM" ? customCategory.trim() : selectedCategory;
+      if (selectedCategory === "CUSTOM" && category.length < 2) {
+        throw new Error("Enter a custom Web3 category with at least 2 characters.");
+      }
+
       const pi = await initializePiSDK();
       const auth = await pi.authenticate(["username"], () => undefined);
       const form = new FormData(formElement);
@@ -40,7 +41,7 @@ export default function SubmitProofPage() {
         accessToken: auth.accessToken,
         title: String(form.get("title") ?? ""),
         description: String(form.get("description") ?? ""),
-        category: String(form.get("category") ?? ""),
+        category,
         location: String(form.get("location") ?? ""),
         observedAt: new Date(String(form.get("observedAt") ?? "")).toISOString(),
         evidenceNotes: String(form.get("evidenceNotes") ?? ""),
@@ -55,6 +56,8 @@ export default function SubmitProofPage() {
       if (!response.ok || !data.success) throw new Error(data.error ?? "Submission failed.");
       setResult(data);
       formElement.reset();
+      setSelectedCategory(PROOF_CATEGORIES[0].value);
+      setCustomCategory("");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Submission failed.");
     } finally {
@@ -72,17 +75,23 @@ export default function SubmitProofPage() {
         <Link className="back-link" href="/">← Back to overview</Link>
         <div className="eyebrow">CONTRIBUTE TO THE PROOF NETWORK</div>
         <h1>Submit a proof.</h1>
-        <p className="hero-copy">Describe one specific, observable real-world claim. Pi identity is verified on the server before the claim is saved.</p>
-        <div className="form-notice">STAGING ONLY · TEST PI · Do not submit private, sensitive, or personally identifying information.</div>
+        <p className="hero-copy">Document a specific, observable Web3 claim. Pi identity is verified on the server before the claim is saved.</p>
+        <div className="form-notice">STAGING ONLY · TEST PI · Do not submit private keys, seed phrases, passwords or personally identifying information.</div>
 
         <form className="proof-form panel" onSubmit={handleSubmit}>
-          <label>Claim title<input name="title" minLength={5} maxLength={160} required placeholder="e.g. Road access is blocked by flooding" /></label>
-          <label>Category<select name="category" required defaultValue="INFRASTRUCTURE">{categories.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}</select></label>
-          <label>What exactly did you observe?<textarea name="description" minLength={20} maxLength={5000} required rows={5} placeholder="State the claim clearly. Include observable details and avoid assumptions." /></label>
-          <label>Location<input name="location" minLength={3} maxLength={240} required placeholder="Area, city, or public landmark" /></label>
+          <label>Claim title<input name="title" minLength={5} maxLength={160} required placeholder="e.g. A protocol upgrade is live on the stated network" /></label>
+          <label>Web3 category
+            <select name="category" required value={selectedCategory} onChange={(event) => setSelectedCategory(event.target.value)}>
+              {PROOF_CATEGORIES.map((category) => <option key={category.value} value={category.value}>{category.label}</option>)}
+              <option value="CUSTOM">Other / enter a custom category</option>
+            </select>
+          </label>
+          {selectedCategory === "CUSTOM" && <label>Custom category<input name="customCategory" value={customCategory} onChange={(event) => setCustomCategory(event.target.value)} minLength={2} maxLength={80} required placeholder="e.g. Restaking, DePIN, account abstraction" /><span className="form-help">Use a short category name. It will be saved and shown to reviewers as entered.</span></label>}
+          <label>What exactly did you observe?<textarea name="description" minLength={20} maxLength={5000} required rows={5} placeholder="State the claim clearly. Include the chain, protocol, contract or transaction reference where relevant. Avoid assumptions." /></label>
+          <label>Network, chain or ecosystem<input name="location" minLength={3} maxLength={240} required placeholder="e.g. Pi Testnet, Ethereum, Solana, BNB Chain" /></label>
           <label>When was it observed?<input name="observedAt" type="datetime-local" required /></label>
-          <label>Supporting evidence notes<textarea name="evidenceNotes" minLength={10} maxLength={1500} required rows={3} placeholder="Describe the photo, video, document, or other evidence you intend to attach." /></label>
-          <p className="form-help">After the claim is registered, you can attach supporting files through the private Evidence Vault. Uploads require Pi sign-in and configured storage.</p>
+          <label>Supporting evidence notes<textarea name="evidenceNotes" minLength={10} maxLength={1500} required rows={3} placeholder="Describe the explorer link, transaction hash, contract, screenshot, document or other evidence you intend to attach." /></label>
+          <p className="form-help">After the claim is registered, you can attach supporting files through the private Evidence Vault. Uploads require Pi sign-in and configured storage. Never upload seed phrases or private keys.</p>
           {error && <p className="error" role="alert">{error}</p>}
           <button className="submit-button" type="submit" disabled={busy}>{busy ? "VERIFYING & SAVING..." : "VERIFY WITH PI & SUBMIT CLAIM"}</button>
         </form>
