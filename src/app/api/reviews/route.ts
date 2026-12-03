@@ -42,8 +42,8 @@ export async function GET(request: Request) {
 
     // Registering for the reviewer workspace opts this Pi account into independent review.
     // Backfill eligible pending claims so older claims are not stranded.
-    const pending = await client.query<{ id: string; creator_id: string }>(
-      `SELECT pr.id, pr.creator_id FROM proof_requests pr
+    const pending = await client.query<{ id: string }>(
+      `SELECT pr.id FROM proof_requests pr
        WHERE pr.status = 'PENDING' AND pr.creator_id <> $1
          AND NOT EXISTS (SELECT 1 FROM verification_assignments va WHERE va.proof_request_id = pr.id AND va.reviewer_id = $1)
        ORDER BY pr.created_at ASC LIMIT 20 FOR UPDATE SKIP LOCKED`, [reviewerId],
@@ -52,9 +52,6 @@ export async function GET(request: Request) {
       await client.query(
         "INSERT INTO verification_assignments (proof_request_id, reviewer_id, status, due_at) VALUES ($1, $2, 'ASSIGNED', now() + interval '48 hours') ON CONFLICT (proof_request_id, reviewer_id) DO NOTHING",
         [proof.id, reviewerId],
-      );
-      const count = await client.query<{ total: number }>(
-        "SELECT COUNT(*)::int AS total FROM verification_assignments WHERE proof_request_id = $1 AND status = 'ASSIGNED'", [proof.id],
       );
       await client.query("UPDATE proof_requests SET status = 'UNDER_REVIEW', updated_at = now() WHERE id = $1 AND status = 'PENDING'", [proof.id]);
     }
