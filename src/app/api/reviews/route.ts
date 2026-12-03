@@ -37,8 +37,15 @@ export async function GET(request: Request) {
     const reviewerId = user.rows[0].id;
     await client.query(
       `INSERT INTO reviewer_profiles (user_id, enabled) VALUES ($1, TRUE)
-       ON CONFLICT (user_id) DO UPDATE SET enabled = TRUE, updated_at = now()`, [reviewerId],
+       ON CONFLICT (user_id) DO NOTHING`, [reviewerId],
     );
+    const profile = await client.query<{ enabled: boolean }>(
+      "SELECT enabled FROM reviewer_profiles WHERE user_id = $1", [reviewerId],
+    );
+    if (!profile.rows[0]?.enabled) {
+      await client.query("COMMIT");
+      return NextResponse.json({ success: true, reviewer: identity.username, reviewerEnabled: false, assignments: [], notice: "Reviewer access is currently disabled for this account. Contact a PROOFGRID moderator if you believe this is a mistake." });
+    }
 
     // Registering for the reviewer workspace opts this Pi account into independent review.
     // Backfill eligible pending claims so older claims are not stranded.
