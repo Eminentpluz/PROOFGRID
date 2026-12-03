@@ -494,3 +494,9 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .admin-add-form .login-button { width:100%; }
  .admin-audit-row { grid-template-columns:1fr; gap:5px; }
 }
+
+/* Minimal animated Proofgrid touch mark */
+.pg-logo-symbol { width:30px; height:30px; display:block; object-fit:contain; filter:drop-shadow(0 0 7px rgba(139,92,246,.22)); animation:pg-mark-pulse 2.8s ease-in-out infinite; }
+.brand-mark { width:30px; height:30px; object-fit:contain; padding:2px; border:0; border-radius:0; background:transparent; filter:drop-shadow(0 0 7px rgba(139,92,246,.2)); animation:pg-mark-pulse 2.8s ease-in-out infinite; }
+@keyframes pg-mark-pulse { 0%,100% { filter:drop-shadow(0 0 3px rgba(85,165,255,.2)); opacity:.92; } 50% { filter:drop-shadow(0 0 10px rgba(139,92,246,.72)); opacity:1; } }
+@media (prefers-reduced-motion: reduce) { .pg-logo-symbol,.brand-mark { animation:none; } }
