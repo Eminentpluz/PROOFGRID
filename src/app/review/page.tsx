@@ -4,6 +4,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import { initializePiSDK } from "@/lib/pi-client";
+import { formatProofCategory } from "@/lib/proof-categories";
 
 type EvidenceItem = { id: string; mediaType: string; byteSize: number; receivedAt: string };
 type Assignment = {
@@ -114,7 +115,7 @@ export default function ReviewPage() {
             <div className="panel-head"><span className="panel-title">Assigned claims</span><span className="panel-kicker">{assignments.length} OPEN</span></div>
             {assignments.length === 0 ? <div className="empty-state"><div className="empty-title">No claims assigned</div><p className="empty-copy">New eligible assignments will appear here when the queue is refreshed.</p></div> :
               assignments.map((item) => <button key={item.assignment_id} className={`assignment-card ${selected?.assignment_id === item.assignment_id ? "selected" : ""}`} onClick={() => { setSelected(item); setRationale(""); setEvidenceReferences([]); }}>
-                <span className="panel-kicker">{item.category.replaceAll("_", " ")}</span><strong>{item.title}</strong><span>{item.scope?.location ?? "Location not supplied"}</span><small>Due {formatDate(item.due_at)}</small>
+                <span className="panel-kicker">{formatProofCategory(item.category)}</span><strong>{item.title}</strong><span>{item.scope?.location ?? "Location not supplied"}</span><small>Due {formatDate(item.due_at)}</small>
               </button>)}
           </section>
           <section className="panel review-detail">
