@@ -49,7 +49,7 @@ export default function HomePage() {
   return (
     <main className="pg-app">
       <aside className="pg-sidebar">
-        <Link className="pg-logo" href="/" aria-label="PROOFGRID home"><span className="pg-logo-symbol">P</span><span>PROOF<span className="pg-logo-accent">GRID</span></span></Link>
+        <Link className="pg-logo" href="/" aria-label="PROOFGRID home"><img className="pg-logo-symbol" src="/proofgrid-mark.svg" alt="" /><span>PROOF<span className="pg-logo-accent">GRID</span></span></Link>
         <div className="pg-side-label">WORKSPACE</div>
         <nav className="pg-nav" aria-label="Main navigation">
           <a className="pg-nav-item active" href="#overview"><span>◫</span> Overview</a>
@@ -69,7 +69,7 @@ export default function HomePage() {
 
       <div className="pg-main">
         <header className="pg-header">
-          <div className="pg-mobile-brand"><span className="pg-logo-symbol">P</span><strong>PROOF<span className="pg-logo-accent">GRID</span></strong></div>
+          <div className="pg-mobile-brand"><img className="pg-logo-symbol" src="/proofgrid-mark.svg" alt="" /><strong>PROOF<span className="pg-logo-accent">GRID</span></strong></div>
           <div className="pg-breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
           <div className="pg-header-actions">
             <span className="pg-testnet-chip"><i /> TESTNET</span>
