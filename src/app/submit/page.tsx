@@ -68,7 +68,7 @@ export default function SubmitProofPage() {
   return (
     <main className="shell">
       <header className="topbar">
-        <Link className="brand" href="/"><span className="brand-mark">P</span><span>PROOFGRID</span></Link>
+        <Link className="brand" href="/"><img className="brand-mark" src="/proofgrid-mark.svg" alt="" /><span>PROOFGRID</span></Link>
         <span className="network-pill"><i className="dot" /> PI TESTNET</span>
       </header>
       <section className="form-wrap">
