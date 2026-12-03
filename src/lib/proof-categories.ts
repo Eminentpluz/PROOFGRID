@@ -8,6 +8,9 @@ export const PROOF_CATEGORIES = [
   { value: "DAO_GOVERNANCE", label: "DAO & governance", icon: "◎", detail: "Proposals, votes and on-chain treasury actions", count: "07" },
   { value: "SECURITY_INCIDENTS", label: "Security & incidents", icon: "⌑", detail: "Exploit reports, suspicious activity and disclosures", count: "08" },
   { value: "EXCHANGES_MARKETS", label: "Exchanges & markets", icon: "▥", detail: "Listings, trading availability and market data", count: "09" },
+  { value: "DEPIN_RWA", label: "DePIN & real-world assets", icon: "⌖", detail: "Decentralised physical networks and tokenised assets", count: "10" },
+  { value: "AI_AGENTS", label: "AI agents & automation", icon: "✳", detail: "On-chain agents, autonomous execution and agent services", count: "11" },
+  { value: "GAMING_METAVERSE", label: "Web3 gaming & metaverse", icon: "▣", detail: "Blockchain games, digital worlds and in-game assets", count: "12" },
 ] as const;
 
 const LEGACY_CATEGORY_LABELS: Record<string, string> = {
