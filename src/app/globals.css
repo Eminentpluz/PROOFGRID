@@ -500,3 +500,35 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .brand-mark { width:30px; height:30px; object-fit:contain; padding:2px; border:0; border-radius:0; background:transparent; filter:drop-shadow(0 0 7px rgba(139,92,246,.2)); animation:pg-mark-pulse 2.8s ease-in-out infinite; }
 @keyframes pg-mark-pulse { 0%,100% { filter:drop-shadow(0 0 3px rgba(85,165,255,.2)); opacity:.92; } 50% { filter:drop-shadow(0 0 10px rgba(139,92,246,.72)); opacity:1; } }
 @media (prefers-reduced-motion: reduce) { .pg-logo-symbol,.brand-mark { animation:none; } }
+
+
+/* Pi identity profile */
+.pg-profile-card { margin:0 0 18px; padding:22px 24px; }
+.pg-profile-status { display:inline-flex; align-items:center; gap:7px; color:#a99cbd; font:8px "DM Mono",monospace; letter-spacing:.1em; white-space:nowrap; }
+.pg-profile-status i { width:6px; height:6px; border-radius:50%; background:#81758f; }
+.pg-profile-status.connected { color:#c4b5fd; }
+.pg-profile-status.connected i { background:#a78bfa; box-shadow:0 0 11px rgba(167,139,250,.8); }
+.pg-profile-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:12px; }
+.pg-profile-field { position:relative; min-width:0; min-height:112px; padding:16px; border:1px solid rgba(196,181,253,.14); border-radius:12px; background:rgba(7,6,13,.38); }
+.pg-profile-field>span,.pg-profile-field>strong,.pg-profile-field>small { display:block; }
+.pg-profile-field>span { color:#a99cbd; font:9px "DM Mono",monospace; letter-spacing:.12em; }
+.pg-profile-field>strong { margin-top:13px; color:#f8f3ff; font-size:15px; overflow-wrap:anywhere; }
+.pg-profile-field>small { margin-top:6px; color:#968ba8; font-size:9px; line-height:1.5; }
+.pg-profile-field .pg-uid-value { font:11px "DM Mono",monospace; line-height:1.6; }
+.pg-profile-field>button { margin-top:9px; padding:5px 8px; border:1px solid rgba(196,181,253,.24); border-radius:6px; color:#d8c4ff; background:rgba(139,92,246,.1); font:8px "DM Mono",monospace; letter-spacing:.08em; }
+.pg-profile-field .pg-email-unavailable { color:#b5a9c5; font-size:12px; }
+.pg-profile-empty { display:flex; justify-content:space-between; align-items:center; gap:20px; padding:8px 0 2px; }
+.pg-profile-empty strong { color:#f3ecff; font-size:12px; }
+.pg-profile-empty p { max-width:620px; margin:7px 0 0; color:#a99fba; font-size:10px; line-height:1.7; }
+.pg-category-grid { grid-template-columns:repeat(4,minmax(0,1fr)); }
+@media (max-width:980px) { .pg-category-grid { grid-template-columns:repeat(3,minmax(0,1fr)); } }
+@media (max-width:760px) {
+  .pg-profile-card { padding:15px; }
+  .pg-profile-grid { grid-template-columns:1fr; gap:8px; }
+  .pg-profile-field { min-height:unset; padding:13px; }
+  .pg-profile-field>strong { margin-top:8px; font-size:13px; }
+  .pg-profile-empty { align-items:stretch; flex-direction:column; gap:13px; }
+  .pg-profile-empty .pg-connect { min-height:42px; }
+  .pg-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
+}
+@media (max-width:360px) { .pg-category-grid { grid-template-columns:1fr; } }
