@@ -20,7 +20,7 @@ export default function PremiumPage() {
   async function api(path: string, accessToken: string, payload?: Record<string, unknown>) {
     const response = await fetch(path, {
       method: payload ? "POST" : "GET",
-      headers: { Authorization: \`Bearer \${accessToken}\`, ...(payload ? { "Content-Type": "application/json" } : {}) },
+      headers: { Authorization: \`Bearer ${accessToken}\`, ...(payload ? { "Content-Type": "application/json" } : {}) },
       body: payload ? JSON.stringify(payload) : undefined,
       cache: "no-store",
     });
@@ -100,11 +100,11 @@ export default function PremiumPage() {
               <li>Account-wide access after verified payment</li>
             </ul>
             {quote?.success && !premium && <div className="premium-quote">
-              <div><span>Pi market price</span><strong>$\{Number(quote.piUsdPrice).toFixed(6)} / PI</strong></div>
-              <div><span>Premium payment</span><strong>\{Number(quote.amountPi).toFixed(7)} π</strong></div>
-              <div><span>Estimated network fee</span><strong>\{Number(quote.networkFeePi).toFixed(2)} π</strong></div>
-              <div className="premium-total"><span>Total wallet debit (estimated)</span><strong>\{Number(quote.totalPi).toFixed(7)} π · $\{Number(quote.totalUsd).toFixed(4)}</strong></div>
-              <small>Quote expires in 60 seconds. Price source: CoinGecko. Price updated: \{quote.priceUpdatedAt ? new Date(quote.priceUpdatedAt).toLocaleTimeString() : "—"}.</small>
+              <div><span>Pi market price</span><strong>${Number(quote.piUsdPrice).toFixed(6)} / PI</strong></div>
+              <div><span>Premium payment</span><strong>{Number(quote.amountPi).toFixed(7)} π</strong></div>
+              <div><span>Estimated network fee</span><strong>{Number(quote.networkFeePi).toFixed(2)} π</strong></div>
+              <div className="premium-total"><span>Total wallet debit (estimated)</span><strong>{Number(quote.totalPi).toFixed(7)} π · ${Number(quote.totalUsd).toFixed(4)}</strong></div>
+              <small>Quote expires in 60 seconds. Price source: CoinGecko. Price updated: {quote.priceUpdatedAt ? new Date(quote.priceUpdatedAt).toLocaleTimeString() : "—"}.</small>
             </div>}
             {quote?.testnet && <p className="form-notice">TESTNET: This is a test payment using Pi Testnet. Test Pi has no guaranteed monetary value. Do not treat this as a real $5 purchase.</p>}
             {premium ? <div className="review-success">PREMIUM ACTIVE · This Pi account has lifetime access.</div> : <button className="submit-button premium-cta" onClick={connectAndCheck} disabled={busy}>{busy ? "CONNECTING TO PI…" : "CONNECT PI & UNLOCK PREMIUM"}</button>}

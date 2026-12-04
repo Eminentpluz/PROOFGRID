@@ -25,7 +25,7 @@ export async function verifyPremiumIdentity(accessToken: string): Promise<PiIden
   if (!accessToken || accessToken.length > 4096) return null;
   try {
     const response = await fetch("https://api.minepi.com/v2/me", {
-      headers: { Authorization: \`Bearer \${accessToken}\` }, cache: "no-store",
+      headers: { Authorization: \`Bearer ${accessToken}\` }, cache: "no-store",
     });
     if (!response.ok) return null;
     const parsed = z.object({ uid: z.string().min(1), username: z.string().min(1) }).safeParse(await response.json());
@@ -36,8 +36,8 @@ export async function verifyPremiumIdentity(accessToken: string): Promise<PiIden
 export async function getPiPayment(paymentId: string): Promise<PiPayment> {
   const apiKey = process.env.PI_API_KEY?.trim();
   if (!apiKey) throw new Error("Pi payments are not configured on this environment.");
-  const response = await fetch(\`https://api.minepi.com/v2/payments/\${encodeURIComponent(paymentId)}\`, {
-    headers: { Authorization: \`Key \${apiKey}\` }, cache: "no-store",
+  const response = await fetch(\`https://api.minepi.com/v2/payments/${encodeURIComponent(paymentId)}\`, {
+    headers: { Authorization: \`Key ${apiKey}\` }, cache: "no-store",
   });
   const body = await response.json().catch(() => null);
   if (!response.ok || !body || typeof body !== "object") throw new Error("Pi could not confirm this payment.");
@@ -47,9 +47,9 @@ export async function getPiPayment(paymentId: string): Promise<PiPayment> {
 export async function piPlatformAction(paymentId: string, action: "approve" | "complete", txid?: string) {
   const apiKey = process.env.PI_API_KEY?.trim();
   if (!apiKey) throw new Error("Pi payments are not configured on this environment.");
-  const response = await fetch(\`https://api.minepi.com/v2/payments/\${encodeURIComponent(paymentId)}/\${action}\`, {
+  const response = await fetch(\`https://api.minepi.com/v2/payments/${encodeURIComponent(paymentId)}/${action}\`, {
     method: "POST",
-    headers: { Authorization: \`Key \${apiKey}\`, "Content-Type": "application/json" },
+    headers: { Authorization: \`Key ${apiKey}\`, "Content-Type": "application/json" },
     body: action === "complete" ? JSON.stringify({ txid }) : undefined,
     cache: "no-store",
   });

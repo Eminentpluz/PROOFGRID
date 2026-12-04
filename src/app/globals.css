@@ -532,3 +532,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .pg-category-grid { grid-template-columns:repeat(2,minmax(0,1fr)); }
 }
 @media (max-width:360px) { .pg-category-grid { grid-template-columns:1fr; } }
+
+/* Premium membership */
+.premium-shell { min-height:100vh; display:flex; flex-direction:column; }
+.premium-wrap { width:min(960px,100%); margin:36px auto 56px; flex:1; }
+.premium-wrap h1 { margin-top:14px; }
+.premium-grid { display:grid; grid-template-columns:minmax(0,1.35fr) minmax(240px,.8fr); gap:16px; margin-top:28px; align-items:start; }
+.premium-card,.premium-side { padding:24px; }
+.premium-price { font:700 clamp(38px,6vw,58px) "Manrope",sans-serif; letter-spacing:-.06em; margin:18px 0 8px; }
+.premium-price span { color:var(--muted); font:11px "DM Mono",monospace; letter-spacing:0; }
+.premium-description,.premium-side p { color:#b8b0c9; font-size:12px; line-height:1.8; }
+.premium-benefits { display:grid; gap:12px; list-style:none; padding:0; margin:22px 0; color:#eee8fa; font-size:12px; }
+.premium-benefits li:before { content:"✦"; color:#c4b5fd; margin-right:10px; }
+.premium-quote { border:1px solid rgba(196,181,253,.18); border-radius:11px; padding:14px; margin:20px 0; background:rgba(7,6,13,.4); }
+.premium-quote div { display:flex; justify-content:space-between; gap:12px; padding:8px 0; font-size:10px; }
+.premium-quote span,.premium-quote small { color:var(--muted); }
+.premium-quote strong { text-align:right; font-family:"DM Mono",monospace; color:#f6f1ff; }
+.premium-quote .premium-total { border-top:1px solid var(--line); margin-top:6px; padding-top:13px; }
+.premium-quote small { display:block; font-size:9px; line-height:1.6; margin-top:10px; }
+.premium-cta { width:100%; margin-top:8px; }
+.premium-side h2 { font-size:20px; margin:14px 0; }
+.premium-side p + p { margin-top:14px; }
+@media(max-width:760px) {
+ .premium-wrap { margin:26px auto 42px; }
+ .premium-grid { grid-template-columns:1fr; }
+ .premium-card,.premium-side { padding:17px; }
+ .premium-price { font-size:44px; }
+}
