@@ -54,7 +54,6 @@ export default function HomePage() {
         <nav className="pg-nav" aria-label="Main navigation">
           <a className="pg-nav-item active" href="#overview"><span>◫</span> Overview</a>
           <Link className="pg-nav-item" href="/submit"><span>＋</span> Submit a proof</Link>
-          <Link className="pg-nav-item" href="/review"><span>◈</span> Review workspace</Link>
         </nav>
         <div className="pg-side-label pg-side-label-spaced">PROOF NETWORK</div>
         <nav className="pg-nav" aria-label="Proof network">
@@ -85,7 +84,6 @@ export default function HomePage() {
               <p>Turn real-world observations into independently reviewed, reusable proofs. Evidence first. Human consensus. Auditable outcomes.</p>
               <div className="pg-hero-actions">
                 <Link className="pg-primary-btn" href="/submit">＋ <span>Submit a proof</span> <b>↗</b></Link>
-                <Link className="pg-secondary-btn" href="/review">Open review workspace <span>→</span></Link>
               </div>
             </div>
             <div className="pg-orbit-art" data-active={Boolean(network?.stats.underReview || network?.stats.verifiedProofs)} aria-hidden="true">
@@ -135,7 +133,6 @@ export default function HomePage() {
       <nav className="pg-mobile-dock" aria-label="Mobile navigation">
         <a className="selected" href="#overview"><span>◫</span><small>Home</small></a>
         <Link href="/submit"><span>＋</span><small>Submit</small></Link>
-        <Link href="/review"><span>◈</span><small>Review</small></Link>
         <a href="#categories"><span>▦</span><small>Explore</small></a>
       </nav>
     </main>
