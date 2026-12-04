@@ -26,10 +26,10 @@ export async function POST(request: Request) {
     const quoteExpiry = new Date(quote.quoteExpiresAt);
     const orderExpiry = new Date(Date.now() + 10 * 60_000);
     const order = await pool.query<{ id: string }>(
-      \`INSERT INTO premium_payment_orders
+      `INSERT INTO premium_payment_orders
        (user_id, pi_uid, amount_pi, network_fee_pi, total_pi, pi_usd_price, total_usd, price_updated_at, quote_expires_at, expires_at)
        VALUES ($1,$2,$3,$4,$5,$6,$7,to_timestamp($8 / 1000.0),$9,$10)
-       RETURNING id\`,
+       RETURNING id`,
       [userId, identity.uid, quote.amountPi, quote.networkFeePi, quote.totalPi, quote.piUsdPrice, quote.totalUsd, quote.priceUpdatedAt, quoteExpiry, orderExpiry],
     );
     return NextResponse.json({

@@ -5,10 +5,20 @@ import Link from "next/link";
 import { initializePiSDK } from "@/lib/pi-client";
 
 type Quote = {
-  success: boolean; alreadyPremium?: boolean; orderId?: string; amountPi?: number;
-  networkFeePi?: number; totalPi?: number; totalUsd?: number; piUsdPrice?: number;
-  priceUpdatedAt?: string; quoteExpiresAt?: string; network?: string; testnet?: boolean; error?: string;
+  success: boolean;
+  alreadyPremium?: boolean;
+  orderId?: string;
+  amountPi?: number;
+  networkFeePi?: number;
+  totalPi?: number;
+  totalUsd?: number;
+  piUsdPrice?: number;
+  priceUpdatedAt?: string;
+  quoteExpiresAt?: string;
+  network?: string;
+  testnet?: boolean;
 };
+type ApiData = { success: boolean; error?: string; [key: string]: unknown };
 
 export default function PremiumPage() {
   const [busy, setBusy] = useState(false);
@@ -16,66 +26,96 @@ export default function PremiumPage() {
   const [error, setError] = useState("");
   const [premium, setPremium] = useState(false);
   const [quote, setQuote] = useState<Quote | null>(null);
+  const [accessToken, setAccessToken] = useState("");
 
-  async function api(path: string, accessToken: string, payload?: Record<string, unknown>) {
+  async function api(path: string, token: string, payload?: Record<string, unknown>): Promise<ApiData> {
     const response = await fetch(path, {
       method: payload ? "POST" : "GET",
-      headers: { Authorization: \`Bearer ${accessToken}\`, ...(payload ? { "Content-Type": "application/json" } : {}) },
+      headers: { Authorization: "Bearer " + token, ...(payload ? { "Content-Type": "application/json" } : {}) },
       body: payload ? JSON.stringify(payload) : undefined,
       cache: "no-store",
     });
-    const data = await response.json();
+    const data = await response.json() as ApiData;
     if (!response.ok || !data.success) throw new Error(data.error ?? "Request failed.");
     return data;
   }
 
-  async function connectAndCheck() {
-    setBusy(true); setError(""); setMessage("");
+  async function connectAndGetQuote() {
+    setBusy(true); setError(""); setMessage(""); setQuote(null);
     try {
       const pi = await initializePiSDK();
-      let accessToken = "";
+      let token = "";
+      let incomplete: PiPaymentDTO | null = null;
       const auth = await pi.authenticate(["username", "payments"], (payment) => {
+        incomplete = payment;
         const identifier = payment.identifier ?? payment.id;
-        if (identifier && accessToken) {
-          void api("/api/premium/recover", accessToken, { paymentId: identifier, txid: payment.transaction?.txid })
+        if (identifier && token) {
+          void api("/api/premium/recover", token, { paymentId: identifier, txid: payment.transaction?.txid })
             .then(() => { setPremium(true); setMessage("Your interrupted payment has been recovered. Premium is active."); })
             .catch((cause) => setError(cause instanceof Error ? cause.message : "Payment recovery failed."));
         }
       });
-      accessToken = auth.accessToken;
-      const status = await api("/api/premium/status", accessToken);
+      token = auth.accessToken;
+      setAccessToken(token);
+      const status = await api("/api/premium/status", token);
       if (status.premium) { setPremium(true); setMessage("Premium is already active on this Pi account."); return; }
 
-      const nextQuote = await api("/api/premium/quote", accessToken);
-      if (nextQuote.alreadyPremium) { setPremium(true); setMessage("Premium is already active on this Pi account."); return; }
-      setQuote(nextQuote);
-      if (!nextQuote.orderId || !nextQuote.quoteExpiresAt || Date.now() > new Date(nextQuote.quoteExpiresAt).getTime()) {
-        throw new Error("The Pi price quote expired. Please reconnect for a fresh quote.");
+      if (incomplete) {
+        const identifier = incomplete.identifier ?? incomplete.id;
+        if (identifier) {
+          const recovered = await api("/api/premium/recover", token, { paymentId: identifier, txid: incomplete.transaction?.txid });
+          if (recovered.premium) { setPremium(true); setMessage("Your interrupted payment has been recovered. Premium is active."); return; }
+        }
       }
-      setMessage("Opening Pi Wallet. Review the total before approving the payment.");
-      pi.createPayment({
-        amount: nextQuote.amountPi,
-        memo: "PROOFGRID Premium lifetime",
-        metadata: { orderId: nextQuote.orderId, product: "premium_lifetime" },
-      }, {
-        onReadyForServerApproval: async (paymentId) => {
-          try {
-            await api("/api/premium/approve", accessToken, { paymentId, orderId: nextQuote.orderId });
-          } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment approval failed."); }
-        },
-        onReadyForServerCompletion: async (paymentId, txid) => {
-          try {
-            await api("/api/premium/complete", accessToken, { paymentId, orderId: nextQuote.orderId, txid });
-            setPremium(true); setMessage("Payment verified. PROOFGRID Premium is now active on this Pi account.");
-          } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment completion is pending. Reconnect to recover it."); }
-        },
-        onCancel: () => setMessage("Payment cancelled. No Premium access was granted."),
-        onError: (cause) => setError(cause instanceof Error ? cause.message : "Pi Wallet could not complete the payment."),
-      });
+
+      const nextQuote = await api("/api/premium/quote", token) as Quote;
+      if (nextQuote.alreadyPremium) { setPremium(true); setMessage("Premium is already active on this Pi account."); return; }
+      if (!nextQuote.orderId || !nextQuote.quoteExpiresAt) throw new Error("A valid Pi price quote could not be created.");
+      setQuote(nextQuote);
+      setMessage("Review the exact Pi amount and estimated network fee below. Payment will not start until you confirm.");
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Could not connect to Pi.");
     } finally { setBusy(false); }
   }
+
+  async function payWithPi() {
+    if (!quote?.orderId || !quote.quoteExpiresAt || !accessToken) {
+      setError("Connect your Pi account and request a fresh quote first."); return;
+    }
+    if (Date.now() > new Date(quote.quoteExpiresAt).getTime()) {
+      setError("This quote expired. Refresh the quote before paying."); return;
+    }
+    setBusy(true); setError(""); setMessage("Opening Pi Wallet. Confirm the displayed payment in your wallet.");
+    try {
+      const pi = await initializePiSDK();
+      pi.createPayment({
+        amount: Number(quote.amountPi),
+        memo: "PROOFGRID Premium lifetime",
+        metadata: { orderId: quote.orderId, product: "premium_lifetime" },
+      }, {
+        onReadyForServerApproval: async (paymentId) => {
+          try {
+            await api("/api/premium/approve", accessToken, { paymentId, orderId: quote.orderId });
+          } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment approval failed."); }
+        },
+        onReadyForServerCompletion: async (paymentId, txid) => {
+          try {
+            await api("/api/premium/complete", accessToken, { paymentId, orderId: quote.orderId, txid });
+            setPremium(true);
+            setMessage("Payment verified. PROOFGRID Premium is now active on this Pi account.");
+          } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment completion is pending. Reconnect to recover it."); }
+          finally { setBusy(false); }
+        },
+        onCancel: () => { setBusy(false); setMessage("Payment cancelled. No Premium access was granted."); },
+        onError: (cause) => { setBusy(false); setError(cause instanceof Error ? cause.message : "Pi Wallet could not complete the payment."); },
+      });
+    } catch (cause) {
+      setBusy(false);
+      setError(cause instanceof Error ? cause.message : "Pi Wallet could not be opened.");
+    }
+  }
+
+  const quoteExpired = Boolean(quote?.quoteExpiresAt && Date.now() > new Date(quote.quoteExpiresAt).getTime());
 
   return (
     <main className="shell premium-shell">
@@ -92,22 +132,25 @@ export default function PremiumPage() {
           <article className="panel premium-card">
             <div className="panel-kicker">PREMIUM · ONE-TIME</div>
             <div className="premium-price">$5 <span>maximum total</span></div>
-            <p className="premium-description">The Pi amount is calculated from the live PI/USD market price. The checkout includes the estimated 0.01 Pi network fee and is rounded down to stay within the cap.</p>
+            <p className="premium-description">The Pi amount is calculated from the live PI/USD market price. The estimated 0.01 Pi network fee is included in the $5 cap, and the payment amount is rounded down.</p>
             <ul className="premium-benefits">
               <li>Enhanced Proof Passport</li>
               <li>Detailed evidence report</li>
               <li>Expanded evidence storage</li>
               <li>Account-wide access after verified payment</li>
             </ul>
-            {quote?.success && !premium && <div className="premium-quote">
-              <div><span>Pi market price</span><strong>${Number(quote.piUsdPrice).toFixed(6)} / PI</strong></div>
+            {quote && !premium && <div className="premium-quote">
+              <div><span>Pi market price</span><strong>{"$" + Number(quote.piUsdPrice).toFixed(6) + " / PI"}</strong></div>
               <div><span>Premium payment</span><strong>{Number(quote.amountPi).toFixed(7)} π</strong></div>
               <div><span>Estimated network fee</span><strong>{Number(quote.networkFeePi).toFixed(2)} π</strong></div>
-              <div className="premium-total"><span>Total wallet debit (estimated)</span><strong>{Number(quote.totalPi).toFixed(7)} π · ${Number(quote.totalUsd).toFixed(4)}</strong></div>
-              <small>Quote expires in 60 seconds. Price source: CoinGecko. Price updated: {quote.priceUpdatedAt ? new Date(quote.priceUpdatedAt).toLocaleTimeString() : "—"}.</small>
+              <div className="premium-total"><span>Total wallet debit (estimated)</span><strong>{Number(quote.totalPi).toFixed(7)} π · {"$" + Number(quote.totalUsd).toFixed(4)}</strong></div>
+              <small>Quote valid for 60 seconds. Price source: CoinGecko. Updated: {quote.priceUpdatedAt ? new Date(quote.priceUpdatedAt).toLocaleTimeString() : "—"}.</small>
             </div>}
             {quote?.testnet && <p className="form-notice">TESTNET: This is a test payment using Pi Testnet. Test Pi has no guaranteed monetary value. Do not treat this as a real $5 purchase.</p>}
-            {premium ? <div className="review-success">PREMIUM ACTIVE · This Pi account has lifetime access.</div> : <button className="submit-button premium-cta" onClick={connectAndCheck} disabled={busy}>{busy ? "CONNECTING TO PI…" : "CONNECT PI & UNLOCK PREMIUM"}</button>}
+            {premium ? <div className="review-success">PREMIUM ACTIVE · This Pi account has lifetime access.</div> : <>
+              <button className="submit-button premium-cta" onClick={connectAndGetQuote} disabled={busy}>{busy ? "CONNECTING TO PI…" : quote ? "REFRESH PI PRICE QUOTE" : "CONNECT PI & GET QUOTE"}</button>
+              {quote && <button className="submit-button premium-cta" onClick={payWithPi} disabled={busy || quoteExpired}>{busy ? "WAITING FOR PI WALLET…" : quoteExpired ? "QUOTE EXPIRED · REFRESH" : "CONFIRM & PAY " + Number(quote.totalPi).toFixed(7) + " π"}</button>}
+            </>}
             {error && <p className="error" role="alert">{error}</p>}
             {message && <p className="form-help" aria-live="polite">{message}</p>}
           </article>
