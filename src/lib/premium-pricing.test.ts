@@ -18,7 +18,7 @@ describe("Premium Pi pricing", () => {
   it("rejects invalid prices and fee amounts", () => {
     const now = Date.now();
     expect(() => buildPremiumQuote(0, now, now)).toThrow();
-    expect(() => buildPremiumQuote(0.00001, now, now)).toThrow(/cannot fit/i);
+    expect(() => buildPremiumQuote(1000, now, now)).toThrow(/cannot fit/i);
   });
 
   it("expires quotes after 60 seconds", () => {
