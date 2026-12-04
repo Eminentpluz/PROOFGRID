@@ -24,7 +24,11 @@ export async function POST(request: Request) {
     validatePremiumPayment(payment, order, identity);
     const existing = await pool.query("SELECT id FROM premium_payment_orders WHERE pi_payment_id = $1 AND id <> $2", [body.paymentId, body.orderId]);
     if (existing.rowCount) return NextResponse.json({ success: false, error: "This Pi payment is already linked to another order." }, { status: 409 });
-    if (!payment.status?.developer_approved) await piPlatformAction(body.paymentId, "approve");
+    if (!payment.status?.developer_approved) {
+      await piPlatformAction(body.paymentId, "approve");
+      const approved = await getPiPayment(body.paymentId);
+      if (!approved.status?.developer_approved) throw new Error("Pi has not confirmed server-side approval yet.");
+    }
     await pool.query(
       "UPDATE premium_payment_orders SET pi_payment_id = $2, status = 'APPROVED', payment_network = $3, updated_at = now() WHERE id = $1 AND status IN ('PENDING','APPROVED')",
       [body.orderId, body.paymentId, payment.network ?? null],

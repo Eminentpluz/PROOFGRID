@@ -45,9 +45,9 @@ export default function PremiumPage() {
     try {
       const pi = await initializePiSDK();
       let token = "";
-      let incomplete: PiPaymentDTO | null = null;
+      const incompletePayments: PiPaymentDTO[] = [];
       const auth = await pi.authenticate(["username", "payments"], (payment) => {
-        incomplete = payment;
+        incompletePayments.push(payment);
         const identifier = payment.identifier ?? payment.id;
         if (identifier && token) {
           void api("/api/premium/recover", token, { paymentId: identifier, txid: payment.transaction?.txid })
@@ -60,7 +60,8 @@ export default function PremiumPage() {
       const status = await api("/api/premium/status", token);
       if (status.premium) { setPremium(true); setMessage("Premium is already active on this Pi account."); return; }
 
-      if (incomplete) {
+      if (incompletePayments.length > 0) {
+        const incomplete = incompletePayments[0];
         const identifier = incomplete.identifier ?? incomplete.id;
         if (identifier) {
           const recovered = await api("/api/premium/recover", token, { paymentId: identifier, txid: incomplete.transaction?.txid });
