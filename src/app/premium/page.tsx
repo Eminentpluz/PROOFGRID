@@ -160,7 +160,7 @@ export default function PremiumPage() {
             <h2>Verified before access.</h2>
             <p>PROOFGRID checks the Pi payment against the signed-in Pi UID, order, exact Pi amount, network, and blockchain transaction.</p>
             <p>Premium does not guarantee verification, change reviewer decisions, or influence independent consensus. Basic proof submissions remain free.</p>
-            <p className="form-help">Pi's server-side approval and completion are required. Access is activated only after Pi reports the transaction as verified and developer-completed.</p>
+            <p className="form-help">Pi’s server-side approval and completion are required. Access is activated only after Pi reports the transaction as verified and developer-completed.</p>
           </aside>
         </div>
       </section>
