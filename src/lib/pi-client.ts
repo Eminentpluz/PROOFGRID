@@ -1,6 +1,6 @@
 export async function initializePiSDK() {
   if (typeof window === "undefined" || !window.Pi) {
-    throw new Error("Pi SDK is unavailable. Open PROOFGRID using its Pi Sandbox URL inside Pi Browser.");
+    throw new Error("Pi SDK is unavailable. Open PROOFGRID using its Pi Browser URL inside Pi Browser.");
   }
 
   if (!window.__PROOFGRID_PI_INIT_PROMISE__) {
