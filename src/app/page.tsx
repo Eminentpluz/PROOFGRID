@@ -13,6 +13,7 @@ const categories = PROOF_CATEGORIES;
 
 export default function HomePage() {
   const [username, setUsername] = useState<string | null>(null);
+  const [piUid, setPiUid] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [network, setNetwork] = useState<NetworkOverview | null>(null);
@@ -41,6 +42,7 @@ export default function HomePage() {
       const result = await response.json() as PiLoginResponse;
       if (!response.ok || !result.success || !result.user) throw new Error(result.error ?? "Pi sign-in could not be verified.");
       setUsername(result.user.username);
+      setPiUid(result.user.uid);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Pi sign-in failed.");
     } finally { setBusy(false); }
@@ -53,6 +55,7 @@ export default function HomePage() {
         <div className="pg-side-label">WORKSPACE</div>
         <nav className="pg-nav" aria-label="Main navigation">
           <a className="pg-nav-item active" href="#overview"><span>◫</span> Overview</a>
+          <a className="pg-nav-item" href="#profile"><span>◎</span> My profile</a>
           <Link className="pg-nav-item" href="/submit"><span>＋</span> Submit a proof</Link>
         </nav>
         <div className="pg-side-label pg-side-label-spaced">PROOF NETWORK</div>
@@ -94,6 +97,14 @@ export default function HomePage() {
             </div>
           </section>
 
+          <section className="pg-card pg-profile-card" id="profile" aria-label="Pi user profile">
+            <div className="pg-section-head"><div><span className="pg-section-kicker">YOUR PROOFGRID IDENTITY</span><h2>Pi profile</h2></div><span className={username ? "pg-profile-status connected" : "pg-profile-status"}><i /> {username ? "PI ACCOUNT CONNECTED" : "NOT CONNECTED"}</span></div>
+            {username && piUid ? <div className="pg-profile-grid">
+              <div className="pg-profile-field"><span>PI USERNAME</span><strong>@{username}</strong><small>Username registered with Pi Network</small></div>
+              <div className="pg-profile-field"><span>PI UID</span><strong className="pg-uid-value">{piUid}</strong><small>Unique account identifier</small><button type="button" onClick={() => navigator.clipboard.writeText(piUid)}>COPY UID</button></div>
+              <div className="pg-profile-field"><span>EMAIL ADDRESS</span><strong className="pg-email-unavailable">Not provided by Pi</strong><small>Pi authentication does not return an email address</small></div>
+            </div> : <div className="pg-profile-empty"><div><strong>Connect your Pi account to view your profile</strong><p>Your Pi username and unique Pi UID will appear here automatically after authentication. PROOFGRID does not request your Pi password.</p></div><button className="pg-connect" onClick={signInWithPi} disabled={busy}>{busy ? "CONNECTING…" : "CONNECT PI ACCOUNT"}</button></div>}
+          </section>
           <section className="pg-stats" aria-label="Live network metrics">
             <article className="pg-stat-card"><div className="pg-stat-top"><span>TOTAL PROOFS</span><i>◈</i></div><strong>{network ? network.stats.totalProofs.toLocaleString() : networkUnavailable ? "—" : "…"}</strong><small>{network ? network.stats.totalProofs === 0 ? "Be the first to submit a proof" : "Claims registered on the network" : networkUnavailable ? "Live metrics unavailable" : "Connecting to live data"}</small></article>
             <article className="pg-stat-card"><div className="pg-stat-top"><span>VERIFIED PASSPORTS</span><i>✓</i></div><strong>{network ? network.stats.verifiedProofs.toLocaleString() : networkUnavailable ? "—" : "…"}</strong><small>{network ? network.stats.verifiedProofs === 0 ? "Awaiting first consensus" : "Issued after human consensus" : networkUnavailable ? "Live metrics unavailable" : "Connecting to live data"}</small></article>
