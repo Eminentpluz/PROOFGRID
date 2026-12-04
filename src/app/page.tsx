@@ -102,7 +102,6 @@ export default function HomePage() {
             {username && piUid ? <div className="pg-profile-grid">
               <div className="pg-profile-field"><span>PI USERNAME</span><strong>@{username}</strong><small>Username registered with Pi Network</small></div>
               <div className="pg-profile-field"><span>PI UID</span><strong className="pg-uid-value">{piUid}</strong><small>Unique account identifier</small><button type="button" onClick={() => navigator.clipboard.writeText(piUid)}>COPY UID</button></div>
-              <div className="pg-profile-field"><span>EMAIL ADDRESS</span><strong className="pg-email-unavailable">Not provided by Pi</strong><small>Pi authentication does not return an email address</small></div>
             </div> : <div className="pg-profile-empty"><div><strong>Connect your Pi account to view your profile</strong><p>Your Pi username and unique Pi UID will appear here automatically after authentication. PROOFGRID does not request your Pi password.</p></div><button className="pg-connect" onClick={signInWithPi} disabled={busy}>{busy ? "CONNECTING…" : "CONNECT PI ACCOUNT"}</button></div>}
           </section>
           <section className="pg-stats" aria-label="Live network metrics">
