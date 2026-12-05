@@ -1,10 +1,11 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
+import { ensurePremiumSchema } from "@/lib/premium-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
-// Temporary, non-sensitive deployment diagnostic for Premium checkout.
+// Idempotently repairs the Premium schema, then reports non-sensitive health data.
 export async function GET() {
   const isPreview = process.env.VERCEL_ENV === "preview";
   const databaseConfigured = Boolean(
@@ -21,6 +22,7 @@ export async function GET() {
   try {
     const pool = getDbPool();
     await pool.query("SELECT 1");
+    await ensurePremiumSchema();
     const schema = await pool.query<{ users: string | null; orders: string | null; entitlements: string | null }>(
       "SELECT to_regclass('public.users')::text AS users, to_regclass('public.premium_payment_orders')::text AS orders, to_regclass('public.premium_entitlements')::text AS entitlements",
     );
@@ -35,7 +37,7 @@ export async function GET() {
       : error instanceof Error ? error.name : "UNKNOWN";
     console.error("[premium-health] Database diagnostic failed:", { code, error });
     return NextResponse.json(
-      { success: false, environment: process.env.VERCEL_ENV ?? "unknown", databaseConfigured, databaseConnected: false, premiumSchemaReady: false, piApiConfigured, piNetwork, failedAt: "database_connection", errorCode: code },
+      { success: false, environment: process.env.VERCEL_ENV ?? "unknown", databaseConfigured, databaseConnected: false, premiumSchemaReady: false, piApiConfigured, piNetwork, failedAt: "database_or_schema_repair", errorCode: code },
       { status: 503, headers: { "Cache-Control": "no-store" } },
     );
   }
