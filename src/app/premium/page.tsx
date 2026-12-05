@@ -149,8 +149,8 @@ export default function PremiumPage() {
             </div>}
             {quote?.testnet && <p className="form-notice">TESTNET: This is a test payment using Pi Testnet. Test Pi has no guaranteed monetary value. Do not treat this as a real $5 purchase.</p>}
             {premium ? <div className="review-success">PREMIUM ACTIVE · This Pi account has lifetime access.</div> : <>
-              <button className="submit-button premium-cta" onClick={connectAndGetQuote} disabled={busy}>{busy ? "CONNECTING TO PI…" : quote ? "REFRESH PI PRICE QUOTE" : "CONNECT PI & GET QUOTE"}</button>
-              {quote && <button className="submit-button premium-cta" onClick={payWithPi} disabled={busy || quoteExpired}>{busy ? "WAITING FOR PI WALLET…" : quoteExpired ? "QUOTE EXPIRED · REFRESH" : "CONFIRM & PAY " + Number(quote.totalPi).toFixed(7) + " π"}</button>}
+              <button className="submit-button premium-cta" onClick={connectAndGetQuote} disabled={busy}>{busy ? "CONNECTING TO PI…" : quote ? "REFRESH PI PRICE QUOTE" : "CONNECT PI & CONTINUE TO PAYMENT"}</button>
+              {quote && <button className="submit-button premium-cta" onClick={payWithPi} disabled={busy || quoteExpired}>{busy ? "WAITING FOR PI WALLET…" : quoteExpired ? "QUOTE EXPIRED · REFRESH" : "PAY WITH PI WALLET · " + Number(quote.totalPi).toFixed(7) + " π"}</button>}
             </>}
             {error && <p className="error" role="alert">{error}</p>}
             {message && <p className="form-help" aria-live="polite">{message}</p>}
