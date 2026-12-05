@@ -136,7 +136,7 @@ export default function HomePage() {
               {categories.map((category) => <article className="pg-category" key={category.value}><div className="pg-category-top"><span>{category.icon}</span><small>{category.count}</small></div><strong>{category.label}</strong><p>{category.detail}</p><span className="pg-category-line" /></article>)}
             </div>
           </section>
-          <footer className="pg-footer"><span>© PROOFGRID · EVIDENCE FIRST</span><span>PI STAGING / TESTNET <i /> TEST PI HAS NO REAL-VALUE</span></footer>
+          <footer className="pg-footer"><span>© PROOFGRID · EVIDENCE FIRST</span><span><Link href="/privacy">PRIVACY</Link> · PI STAGING / TESTNET <i /> TEST PI HAS NO REAL-VALUE</span></footer>
           {error && <p className="pg-error" role="alert">{error}</p>}
         </div>
       </div>
