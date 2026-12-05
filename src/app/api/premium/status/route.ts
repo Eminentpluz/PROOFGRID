@@ -15,7 +15,8 @@ export async function GET(request: Request) {
       [userId, identity.uid],
     );
     return NextResponse.json({ success: true, premium: Boolean(result.rowCount), grantedAt: result.rows[0]?.granted_at ?? null }, { headers: { "Cache-Control": "no-store" } });
-  } catch {
+  } catch (error) {
+    console.error("[premium-status] Database status check failed:", error);
     return NextResponse.json({ success: false, error: "Premium status is temporarily unavailable." }, { status: 503 });
   }
 }
