@@ -23,9 +23,9 @@ export async function ensurePremiumSchema() {
     premiumSchemaPromise = (async () => {
       const pool = getDbPool();
       await pool.query(`
-        CREATE TABLE IF NOT EXISTS premium_payment_orders (
+        CREATE TABLE IF NOT EXISTS public.premium_payment_orders (
           id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-          user_id UUID NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+          user_id UUID NOT NULL REFERENCES public.users(id) ON DELETE CASCADE,
           pi_uid TEXT NOT NULL,
           product TEXT NOT NULL DEFAULT 'premium_lifetime' CHECK (product = 'premium_lifetime'),
           amount_pi NUMERIC(30, 12) NOT NULL CHECK (amount_pi > 0),
@@ -46,12 +46,12 @@ export async function ensurePremiumSchema() {
           updated_at TIMESTAMPTZ NOT NULL DEFAULT now(),
           completed_at TIMESTAMPTZ
         );
-        CREATE INDEX IF NOT EXISTS idx_premium_orders_user_created ON premium_payment_orders(user_id, created_at DESC);
-        CREATE INDEX IF NOT EXISTS idx_premium_orders_status_expiry ON premium_payment_orders(status, expires_at);
-        CREATE TABLE IF NOT EXISTS premium_entitlements (
-          user_id UUID PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+        CREATE INDEX IF NOT EXISTS idx_premium_orders_user_created ON public.premium_payment_orders(user_id, created_at DESC);
+        CREATE INDEX IF NOT EXISTS idx_premium_orders_status_expiry ON public.premium_payment_orders(status, expires_at);
+        CREATE TABLE IF NOT EXISTS public.premium_entitlements (
+          user_id UUID PRIMARY KEY REFERENCES public.users(id) ON DELETE CASCADE,
           pi_uid TEXT NOT NULL UNIQUE,
-          payment_order_id UUID NOT NULL UNIQUE REFERENCES premium_payment_orders(id),
+          payment_order_id UUID NOT NULL UNIQUE REFERENCES public.premium_payment_orders(id),
           granted_at TIMESTAMPTZ NOT NULL DEFAULT now()
         );
       `);
