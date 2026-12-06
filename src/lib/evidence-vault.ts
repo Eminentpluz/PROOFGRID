@@ -1,4 +1,4 @@
-import { randomUUID } from "node:crypto";
+import { createHash, randomUUID } from "node:crypto";
 import { S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
@@ -24,9 +24,9 @@ export async function createEvidenceUpload(input: { proofId: string; mediaType: 
   const c = config();
   const key = "evidence/" + input.proofId + "/" + randomUUID();
   const checksum = Buffer.from(input.sha256, "hex").toString("base64");
-  const command = new PutObjectCommand({ Bucket: c.bucket, Key: key, ContentType: input.mediaType, ContentLength: input.byteSize, ChecksumSHA256: checksum, Metadata: { "proof-id": input.proofId } });
-  const uploadUrl = await getSignedUrl(client(), command, { expiresIn: 300, unhoistableHeaders: new Set(["x-amz-checksum-sha256"]) });
-  return { key, uploadUrl, requiredHeaders: { "Content-Type": input.mediaType, "x-amz-checksum-sha256": checksum }, expiresIn: 300 };
+  const command = new PutObjectCommand({ Bucket: c.bucket, Key: key, ContentType: input.mediaType, ContentLength: input.byteSize, Metadata: { "proof-id": input.proofId, "expected-sha256": input.sha256.toLowerCase() } });
+  const uploadUrl = await getSignedUrl(client(), command, { expiresIn: 300 });
+  return { key, uploadUrl, requiredHeaders: { "Content-Type": input.mediaType }, expiresIn: 300 };
 }
 export async function createEvidenceDownload(key: string) {
   const c = config();
@@ -34,8 +34,21 @@ export async function createEvidenceDownload(key: string) {
   return { url: await getSignedUrl(client(), command, { expiresIn: 300 }), expiresIn: 300 };
 }
 
+/**
+ * Verify the actual stored bytes rather than relying on the optional S3
+ * ChecksumSHA256 response field. Several S3-compatible providers omit that
+ * field from HeadObject even when the upload succeeded.
+ */
 export async function inspectStoredEvidence(key: string) {
   const c = config();
-  const result = await client().send(new HeadObjectCommand({ Bucket: c.bucket, Key: key, ChecksumMode: "ENABLED" }));
-  return { byteSize: result.ContentLength, mediaType: result.ContentType, sha256: result.ChecksumSHA256 };
+  const s3 = client();
+  const head = await s3.send(new HeadObjectCommand({ Bucket: c.bucket, Key: key }));
+  const object = await s3.send(new GetObjectCommand({ Bucket: c.bucket, Key: key }));
+  if (!object.Body) throw new Error("Stored evidence object has no readable body.");
+  const bytes = await object.Body.transformToByteArray();
+  return {
+    byteSize: head.ContentLength,
+    mediaType: head.ContentType,
+    sha256: createHash("sha256").update(bytes).digest("base64"),
+  };
 }
