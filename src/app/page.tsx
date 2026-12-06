@@ -20,6 +20,11 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [network, setNetwork] = useState<NetworkOverview | null>(null);
   const [networkUnavailable, setNetworkUnavailable] = useState(false);
+  const [isMainnet, setIsMainnet] = useState(false);
+
+  useEffect(() => {
+    setIsMainnet(window.location.hostname === "proofgrid-mainnet.vercel.app");
+  }, []);
 
   useEffect(() => {
     let active = true;
@@ -68,7 +73,7 @@ export default function HomePage() {
           <a className="pg-nav-item" href="#process"><span>⌘</span> How it works</a>
         </nav>
         <div className="pg-sidebar-bottom">
-          <div className="pg-network-card"><span className="pg-live-dot" /><div><strong>Pi Testnet</strong><small>Staging environment</small></div><span className="pg-network-arrow">↗</span></div>
+          <div className="pg-network-card"><span className="pg-live-dot" /><div><strong>{isMainnet ? "Pi Mainnet" : "Pi Testnet"}</strong><small>{isMainnet ? "Production network" : "Staging environment"}</small></div><span className="pg-network-arrow">↗</span></div>
           <div className="pg-sidebar-foot">PROOFGRID <span>BUILD 0.1</span></div>
         </div>
       </aside>
@@ -78,7 +83,7 @@ export default function HomePage() {
           <div className="pg-mobile-brand"><img className="pg-logo-symbol" src="/proofgrid-mark.svg" alt="" /><strong>PROOF<span className="pg-logo-accent">GRID</span></strong></div>
           <div className="pg-breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
           <div className="pg-header-actions">
-            <span className="pg-testnet-chip"><i /> TESTNET</span>
+            <span className="pg-testnet-chip"><i /> {isMainnet ? "MAINNET" : "TESTNET"}</span>
             {accessToken && <SubmitterNotificationBell token={accessToken} />}
             {accessToken && <Link className="pg-connect" href="/my-submissions">MY SUBMISSIONS</Link>}
             <button className="pg-connect" onClick={signInWithPi} disabled={busy}>{busy ? "CONNECTING…" : username ? `π ${username}` : "CONNECT PI WALLET"}</button>
@@ -141,7 +146,7 @@ export default function HomePage() {
               {categories.map((category) => <article className="pg-category" key={category.value}><div className="pg-category-top"><span>{category.icon}</span><small>{category.count}</small></div><strong>{category.label}</strong><p>{category.detail}</p><span className="pg-category-line" /></article>)}
             </div>
           </section>
-          <footer className="pg-footer"><span>© PROOFGRID · EVIDENCE FIRST</span><span><Link href="/privacy">PRIVACY</Link> · PI STAGING / TESTNET <i /> TEST PI HAS NO REAL-VALUE</span></footer>
+          <footer className="pg-footer"><span>© PROOFGRID · EVIDENCE FIRST</span><span><Link href="/privacy">PRIVACY</Link> · {isMainnet ? "PI MAINNET" : "PI STAGING / TESTNET"} {!isMainnet && <><i /> TEST PI HAS NO REAL-VALUE</>}</span></footer>
           {error && <p className="pg-error" role="alert">{error}</p>}
         </div>
       </div>
