@@ -7,7 +7,7 @@ export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
 async function getPiUid(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "") ?? "";
+  const token = (request.headers.get("authorization") ?? "").replace(/^Bearer /i, "").trim();
   if (!token) return null;
   const response = await fetch("https://api.minepi.com/v2/me", {
     headers: { Authorization: "Bearer " + token }, cache: "no-store",
