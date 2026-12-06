@@ -23,7 +23,6 @@ export async function createEvidenceUpload(input: { proofId: string; mediaType: 
   validateEvidence(input);
   const c = config();
   const key = "evidence/" + input.proofId + "/" + randomUUID();
-  const checksum = Buffer.from(input.sha256, "hex").toString("base64");
   const command = new PutObjectCommand({ Bucket: c.bucket, Key: key, ContentType: input.mediaType, ContentLength: input.byteSize, Metadata: { "proof-id": input.proofId, "expected-sha256": input.sha256.toLowerCase() } });
   const uploadUrl = await getSignedUrl(client(), command, { expiresIn: 300 });
   return { key, uploadUrl, requiredHeaders: { "Content-Type": input.mediaType }, expiresIn: 300 };
