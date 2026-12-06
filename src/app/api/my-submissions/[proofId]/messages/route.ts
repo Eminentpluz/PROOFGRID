@@ -64,8 +64,8 @@ export async function POST(request: Request, context: { params: Promise<{ proofI
     if (!(await ownedProof(proofId, user.uid)).rowCount) return NextResponse.json({ success: false, error: "This application does not belong to your Pi account." }, { status: 404 });
     await ensureTable();
     const result = await getDbPool().query(
-      \`INSERT INTO proof_messages (proof_request_id, sender_pi_uid, sender_name, sender_role)
-       VALUES ($1, $2, $3, 'SUBMITTER') RETURNING id, sender_name, sender_role, message, created_at\`,
+      \`INSERT INTO proof_messages (proof_request_id, sender_pi_uid, sender_name, sender_role, message)
+       VALUES ($1, $2, $3, 'SUBMITTER', $4) RETURNING id, sender_name, sender_role, message, created_at\`,
       [proofId, user.uid, user.username, parsed.data.message],
     );
     await getDbPool().query("UPDATE proof_messages SET message = $2 WHERE id = $1", [result.rows[0].id, parsed.data.message]);
