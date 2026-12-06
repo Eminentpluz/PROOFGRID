@@ -15,7 +15,7 @@ async function getIdentity(request: Request) {
   return parsed.success ? parsed.data : null;
 }
 async function ensureTable() {
-  await getDbPool().query(\`
+  await getDbPool().query(`
     CREATE TABLE IF NOT EXISTS proof_messages (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
       proof_request_id uuid NOT NULL REFERENCES proof_requests(id) ON DELETE CASCADE,
@@ -27,7 +27,7 @@ async function ensureTable() {
     );
     ALTER TABLE proof_messages ADD COLUMN IF NOT EXISTS read_at timestamptz;
     CREATE INDEX IF NOT EXISTS proof_messages_proof_created_idx ON proof_messages(proof_request_id, created_at ASC);
-  \`);
+  `);
 }
 async function ownedProof(proofId: string, uid: string) {
   return getDbPool().query(
@@ -64,8 +64,8 @@ export async function POST(request: Request, context: { params: Promise<{ proofI
     if (!(await ownedProof(proofId, user.uid)).rowCount) return NextResponse.json({ success: false, error: "This application does not belong to your Pi account." }, { status: 404 });
     await ensureTable();
     const result = await getDbPool().query(
-      \`INSERT INTO proof_messages (proof_request_id, sender_pi_uid, sender_name, sender_role, message)
-       VALUES ($1, $2, $3, 'SUBMITTER', $4) RETURNING id, sender_name, sender_role, message, created_at\`,
+      `INSERT INTO proof_messages (proof_request_id, sender_pi_uid, sender_name, sender_role, message)
+       VALUES ($1, $2, $3, 'SUBMITTER', $4) RETURNING id, sender_name, sender_role, message, created_at`,
       [proofId, user.uid, user.username, parsed.data.message],
     );
     return NextResponse.json({ success: true, message: { ...result.rows[0], message: parsed.data.message } }, { status: 201 });
