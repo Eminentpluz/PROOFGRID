@@ -84,13 +84,17 @@ export async function POST(request: Request) {
        VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,'UPLOADING')
        ON CONFLICT (proof_request_id, contributor_id, content_sha256)
        DO UPDATE SET
+         storage_key = CASE
+           WHEN evidence.metadata ? 'permanentlyDeletedAt' THEN EXCLUDED.storage_key
+           ELSE evidence.storage_key
+         END,
          status = CASE
-           WHEN evidence.status IN ('UPLOADING','QUARANTINED') THEN 'UPLOADING'::evidence_status
+           WHEN evidence.metadata ? 'permanentlyDeletedAt' OR evidence.status IN ('UPLOADING','QUARANTINED') THEN 'UPLOADING'::evidence_status
            ELSE evidence.status
          END,
          metadata = CASE
-           WHEN evidence.status IN ('UPLOADING','QUARANTINED') THEN EXCLUDED.metadata
-           ELSE evidence.metadata
+           WHEN evidence.metadata ? 'permanentlyDeletedAt' OR evidence.status IN ('UPLOADING','QUARANTINED') THEN EXCLUDED.metadata
+           ELSE evidence.metadata - 'deletedAt' - 'deletedBy'
          END
        RETURNING id, received_at, status`,
       [
