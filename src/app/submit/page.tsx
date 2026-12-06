@@ -6,6 +6,7 @@ import Link from "next/link";
 import EvidenceUpload from "@/components/EvidenceUpload";
 import { initializePiSDK } from "@/lib/pi-client";
 import { PROOF_CATEGORIES } from "@/lib/proof-categories";
+import SubmitterNotificationBell from "@/components/SubmitterNotificationBell";
 
 type SubmissionResult = {
   success: boolean;
@@ -73,7 +74,7 @@ export default function SubmitProofPage() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand" href="/"><img className="brand-mark" src="/proofgrid-mark.svg" alt="" /><span>PROOFGRID</span></Link>
-        <div className="library-top-actions"><span className="network-pill"><i className="dot" /> PI TESTNET</span><Link className="login-button library-submit-link" href="/my-submissions">MY SUBMISSIONS</Link></div>
+        <div className="library-top-actions"><span className="network-pill"><i className="dot" /> PI TESTNET</span>{accessToken && <SubmitterNotificationBell token={accessToken} />}<Link className="login-button library-submit-link" href="/my-submissions">MY SUBMISSIONS</Link></div>
       </header>
       <section className="form-wrap">
         <Link className="back-link" href="/">← Back to overview</Link>
