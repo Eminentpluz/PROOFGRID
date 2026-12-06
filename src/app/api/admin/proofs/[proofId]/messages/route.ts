@@ -19,6 +19,7 @@ async function ensureTable() {
       message text NOT NULL CHECK (char_length(message) BETWEEN 2 AND 4000),
       created_at timestamptz NOT NULL DEFAULT now()
     );
+    ALTER TABLE proof_messages ADD COLUMN IF NOT EXISTS read_at timestamptz;
     CREATE INDEX IF NOT EXISTS proof_messages_proof_created_idx
       ON proof_messages(proof_request_id, created_at ASC);
   `);
@@ -37,6 +38,7 @@ export async function GET(request: Request, context: { params: Promise<{ proofId
       "SELECT id, sender_name, sender_role, message, created_at FROM proof_messages WHERE proof_request_id = $1 ORDER BY created_at ASC",
       [proofId],
     );
+    await getDbPool().query("UPDATE proof_messages SET read_at = now() WHERE proof_request_id = $1 AND sender_role = 'SUBMITTER' AND read_at IS NULL", [proofId]);
     return NextResponse.json({ success:true, messages:result.rows }, { headers:{"Cache-Control":"no-store"} });
   } catch {
     return NextResponse.json({ success:false, error:"Messages could not be loaded." }, { status:503 });
