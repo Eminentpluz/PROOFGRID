@@ -69,7 +69,7 @@ export default function PremiumPage() {
         }
       }
 
-      const nextQuote = await api("/api/premium/quote", token) as Quote;
+      const nextQuote = await api("/api/premium/quote", token, {}) as Quote;
       if (nextQuote.alreadyPremium) { setPremium(true); setMessage("Premium is already active on this Pi account."); return; }
       if (!nextQuote.orderId || !nextQuote.quoteExpiresAt) throw new Error("A valid Pi price quote could not be created.");
       setQuote(nextQuote);
