@@ -12,8 +12,8 @@ async function sha256(file: File) {
   return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-export default function EvidenceUpload({ proofId }: Props) {
-  const [file, setFile] = useState<File | null>(null);
+export default function EvidenceUpload({ proofId, initialFile }: Props) {
+  const [file, setFile] = useState<File | null>(initialFile ?? null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
@@ -33,8 +33,14 @@ export default function EvidenceUpload({ proofId }: Props) {
       });
       const initialized = await init.json();
       if (!init.ok || !initialized.success) throw new Error(initialized.error || "Could not prepare secure upload.");
-      const put = await fetch(initialized.upload.url, { method: "PUT", headers: initialized.upload.headers, body: file });
-      if (!put.ok) throw new Error("Private storage rejected the upload. Check bucket CORS and try again.");
+
+      const uploadBody = new FormData();
+      uploadBody.append("accessToken", auth.accessToken);
+      uploadBody.append("file", file, file.name);
+      const put = await fetch("/api/evidence/" + initialized.evidence.id + "/upload", { method: "POST", body: uploadBody });
+      const uploaded = await put.json();
+      if (!put.ok || !uploaded.success) throw new Error(uploaded.error || "Private storage rejected the upload.");
+
       const complete = await fetch("/api/evidence/" + initialized.evidence.id + "/complete", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ accessToken: auth.accessToken }),
