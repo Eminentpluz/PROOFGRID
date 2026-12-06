@@ -42,7 +42,7 @@ export default function EvidenceLibraryPage() {
     setItems(data.evidence ?? []);
   }, []);
 
-  async function connect() {
+  const connect = useCallback(async () => {
     setBusy(true); setError(""); setNotice("");
     try {
       const pi = await initializePiSDK();
@@ -53,9 +53,9 @@ export default function EvidenceLibraryPage() {
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Pi sign-in failed.");
     } finally { setBusy(false); }
-  }
+  }, [load]);
 
-  useEffect(() => { void connect(); }, []);
+  useEffect(() => { void connect(); }, [connect]);
 
   const visible = useMemo(() => items.filter((item) => {
     if (tab === "trash") return Boolean(item.deletedAt);
