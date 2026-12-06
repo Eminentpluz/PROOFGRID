@@ -20,6 +20,13 @@ export default function MySubmissionsPage() {
   const [error, setError] = useState("");
   const [notice, setNotice] = useState("");
 
+  const loadMessages = useCallback(async (accessToken: string, proofId: string) => {
+    const response = await fetch("/api/my-submissions/" + proofId + "/messages", { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" });
+    const data = await response.json();
+    if (!response.ok || !data.success) throw new Error(data.error ?? "Application messages could not be loaded.");
+    setMessages(data.messages ?? []);
+  }, []);
+
   const load = useCallback(async (accessToken: string) => {
     const response = await fetch("/api/my-submissions", { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" });
     const data = await response.json();
@@ -30,14 +37,7 @@ export default function MySubmissionsPage() {
     const next = (data.proofs ?? []).find((proof: Proof) => proof.id === requestedId) ?? (data.proofs ?? [])[0] ?? null;
     setSelected(next);
     if (next) await loadMessages(accessToken, next.id);
-  }, []);
-
-  const loadMessages = async (accessToken: string, proofId: string) => {
-    const response = await fetch("/api/my-submissions/" + proofId + "/messages", { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" });
-    const data = await response.json();
-    if (!response.ok || !data.success) throw new Error(data.error ?? "Application messages could not be loaded.");
-    setMessages(data.messages ?? []);
-  };
+  }, [loadMessages]);
 
   const connect = useCallback(async () => {
     setBusy(true); setError("");
