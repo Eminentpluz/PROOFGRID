@@ -134,7 +134,7 @@ export default function EvidenceLibraryPage() {
     <main className="shell library-shell">
       <header className="topbar">
         <Link className="brand" href="/"><img className="brand-mark" src="/proofgrid-mark.svg" alt="" /><span>PROOFGRID</span></Link>
-        <div className="library-top-actions"><span className="network-pill"><i className="dot" /> PI TESTNET</span><Link className="login-button library-submit-link" href="/submit">＋ NEW PROOF</Link></div>
+        <div className="library-top-actions"><span className="network-pill"><i className="dot" /> PI TESTNET</span><Link className="login-button library-submit-link" href="/messages">MESSAGES</Link><Link className="login-button library-submit-link" href="/submit">＋ NEW PROOF</Link></div>
       </header>
       <section className="library-wrap">
         <Link className="back-link" href="/">← Back to overview</Link>
