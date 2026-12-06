@@ -33,6 +33,18 @@ export async function createEvidenceDownload(key: string) {
   return { url: await getSignedUrl(client(), command, { expiresIn: 300 }), expiresIn: 300 };
 }
 
+export async function storeEvidenceObject(input: { key: string; proofId: string; mediaType: string; byteSize: number; sha256: string; body: Buffer }) {
+  const c = config();
+  await client().send(new PutObjectCommand({
+    Bucket: c.bucket,
+    Key: input.key,
+    Body: input.body,
+    ContentType: input.mediaType,
+    ContentLength: input.byteSize,
+    Metadata: { "proof-id": input.proofId, "expected-sha256": input.sha256.toLowerCase() },
+  }));
+}
+
 /**
  * Verify the actual stored bytes rather than relying on the optional S3
  * ChecksumSHA256 response field. Several S3-compatible providers omit that
