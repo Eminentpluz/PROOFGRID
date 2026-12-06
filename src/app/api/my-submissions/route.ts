@@ -16,7 +16,7 @@ async function identity(request: Request) {
 }
 
 export async function GET(request: Request) {
-  let user;
+  let user: { uid: string; username: string } | null;
   try { user = await identity(request); } catch { return NextResponse.json({ success: false, error: "Pi identity service is unavailable." }, { status: 502 }); }
   if (!user) return NextResponse.json({ success: false, error: "Sign in with Pi to view your submissions." }, { status: 401 });
   try {
