@@ -27,7 +27,7 @@ export default function SubmitterNotificationBell({ token }: { token: string }) 
   const unread = items.filter(item => !item.readAt).length;
   return <div className="pg-notification-wrap">
     <button type="button" className="pg-notification-trigger" aria-label={unread ? unread + " unread notifications" : "Notifications"} aria-expanded={open} onClick={() => { setOpen(value => !value); if (!open) void load(); }}>
-      <span aria-hidden="true">♧</span>{unread > 0 && <b>{unread > 9 ? "9+" : unread}</b>}
+      <span aria-hidden="true">🔔</span>{unread > 0 && <b>{unread > 9 ? "9+" : unread}</b>}
     </button>
     {open && <div className="pg-notification-popover">
       <div className="pg-notification-head"><strong>Notifications</strong><span>{unread} unread</span></div>
