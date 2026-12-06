@@ -21,7 +21,7 @@ export async function GET(request: Request) {
   if (!["all", "verified", "trash"].includes(tab)) return NextResponse.json({ success: false, error: "Invalid evidence filter." }, { status: 400 });
   try {
     const result = await getDbPool().query(
-      \`SELECT e.id, e.storage_key, e.content_sha256, e.media_type, e.byte_size, e.received_at, e.status AS evidence_status, e.metadata,
+      `SELECT e.id, e.storage_key, e.content_sha256, e.media_type, e.byte_size, e.received_at, e.status AS evidence_status, e.metadata,
         p.id AS proof_id, p.title AS proof_title, p.category, p.status AS proof_status,
         u.display_name AS submitter, u.pi_uid AS submitter_pi_uid
        FROM evidence e JOIN proof_requests p ON p.id = e.proof_request_id
@@ -30,7 +30,7 @@ export async function GET(request: Request) {
          AND ($1 = 'all' AND e.metadata->>'deletedAt' IS NULL
            OR $1 = 'verified' AND e.metadata->>'deletedAt' IS NULL AND p.status = 'VERIFIED' AND e.status = 'AVAILABLE'
            OR $1 = 'trash' AND e.metadata->>'deletedAt' IS NOT NULL)
-       ORDER BY e.received_at DESC LIMIT 500\`,
+       ORDER BY e.received_at DESC LIMIT 500`,
       [tab],
     );
     const evidence = await Promise.all(result.rows.map(async item => {
