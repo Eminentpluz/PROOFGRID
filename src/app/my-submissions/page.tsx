@@ -27,10 +27,10 @@ export default function MySubmissionsPage() {
     setProofs(data.proofs ?? []);
     setUsername(data.username ?? "");
     const requestedId = new URLSearchParams(window.location.search).get("proofId");
-    const next = (data.proofs ?? []).find((proof: Proof) => proof.id === requestedId) ?? selected ?? (data.proofs ?? [])[0] ?? null;
+    const next = (data.proofs ?? []).find((proof: Proof) => proof.id === requestedId) ?? (data.proofs ?? [])[0] ?? null;
     setSelected(next);
     if (next) await loadMessages(accessToken, next.id);
-  }, [selected]);
+  }, []);
 
   const loadMessages = async (accessToken: string, proofId: string) => {
     const response = await fetch("/api/my-submissions/" + proofId + "/messages", { headers: { Authorization: "Bearer " + accessToken }, cache: "no-store" });
