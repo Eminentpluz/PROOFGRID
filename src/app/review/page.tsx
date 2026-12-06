@@ -15,7 +15,7 @@ type Assignment = {
   title: string;
   description: string;
   category: string;
-  scope: { location?: string; observedAt?: string };
+  scope: { location?: string; observedAt?: string; sourceUrl?: string | null };
   evidence_notes: string;
   proof_status: string;
   created_at: string;
@@ -124,6 +124,7 @@ export default function ReviewPage() {
                 <div className="panel-kicker">CLAIM DETAIL · {selected.proof_id.slice(0, 8).toUpperCase()}</div>
                 <h2>{selected.title}</h2>
                 <p className="review-description">{selected.description}</p>
+                {selected.scope?.sourceUrl && <div className="claim-source-link"><span className="panel-kicker">PRIMARY SOURCE / EXPLORER</span><a href={selected.scope.sourceUrl} target="_blank" rel="noopener noreferrer">OPEN SOURCE LINK <span aria-hidden="true">↗</span></a><small>Opens the submitter-provided source in a new tab. Verify the URL and page content independently.</small></div>}
                 <div className="review-facts"><div><span>LOCATION</span><strong>{selected.scope?.location ?? "Not supplied"}</strong></div><div><span>OBSERVED</span><strong>{selected.scope?.observedAt ? formatDate(selected.scope.observedAt) : "Not supplied"}</strong></div><div><span>DEADLINE</span><strong>{formatDate(selected.due_at)}</strong></div></div>
                 <div className="evidence-notes"><span className="panel-kicker">SUBMITTER&apos;S EVIDENCE NOTES</span><p>{selected.evidence_notes}</p></div>
                 <div className="evidence-list"><span className="panel-kicker">AVAILABLE EVIDENCE REFERENCES</span>
