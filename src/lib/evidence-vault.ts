@@ -1,5 +1,5 @@
 import { createHash, randomUUID } from "node:crypto";
-import { S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand } from "@aws-sdk/client-s3";
+import { S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
 const MAX_BYTES = 20 * 1024 * 1024;
@@ -48,7 +48,7 @@ export async function storeEvidenceObject(input: { key: string; proofId: string;
  * ChecksumSHA256 response field. Several S3-compatible providers omit that
  * field from HeadObject even when the upload succeeded.
  */
-export async function inspectStoredEvidence(key: string) {
+export async function deleteEvidenceObject(key: string) {\n  const c = config();\n  await client().send(new DeleteObjectCommand({ Bucket: c.bucket, Key: key }));\n}\n\nexport async function inspectStoredEvidence(key: string) {
   const c = config();
   const s3 = client();
   const head = await s3.send(new HeadObjectCommand({ Bucket: c.bucket, Key: key }));
