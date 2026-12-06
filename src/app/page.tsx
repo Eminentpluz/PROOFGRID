@@ -143,6 +143,7 @@ export default function HomePage() {
       <nav className="pg-mobile-dock" aria-label="Mobile navigation">
         <a className="selected" href="#overview"><span>◫</span><small>Home</small></a>
         <Link href="/submit"><span>＋</span><small>Submit</small></Link>
+        <Link href="/library"><span>▤</span><small>Library</small></Link>
         <a href="#categories"><span>▦</span><small>Explore</small></a>
       </nav>
     </main>
