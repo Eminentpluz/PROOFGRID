@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { initializePiSDK } from "@/lib/pi-client";
 import { formatProofCategory } from "@/lib/proof-categories";
@@ -35,6 +35,11 @@ export default function AdminPage() {
   const [page, setPage] = useState(1);
   const [application, setApplication] = useState<ProofApplication | null>(null);
   const [openingProof, setOpeningProof] = useState(false);
+  const applicationPanelRef = useRef<HTMLElement | null>(null);
+
+  useEffect(() => {
+    if (application) applicationPanelRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+  }, [application]);
 
   async function signIn() {
     setBusy(true); setError(""); setNotice("");
@@ -103,7 +108,7 @@ export default function AdminPage() {
             <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CLAIM</th><th>SUBMITTER</th><th>STATUS</th><th>REVIEW PROGRESS</th><th>ASSIGN</th><th>APPLICATION</th></tr></thead><tbody>{(data.proofs ?? []).map(proof => <tr key={proof.id}><td><strong>{proof.title}</strong><small>{formatProofCategory(proof.category)} · {proof.id.slice(0,8)}</small></td><td>{proof.creator}</td><td><span className={`admin-status status-${proof.status.toLowerCase()}`}>{proof.status}</span></td><td>{proof.completed_reviews}/{proof.reviewer_quorum} completed · {proof.assigned_reviewers} open</td><td><select aria-label={`Assign reviewer to ${proof.title}`} defaultValue="" onChange={event => { if (event.target.value) void act({ action: "assign_reviewer", proofId: proof.id, reviewerId: event.target.value }); }}><option value="">Choose reviewer</option>{(data.reviewers ?? []).filter(r => r.enabled && r.pi_uid !== "").map(r => <option key={r.id} value={r.id}>{r.display_name} · {r.open_assignments} open</option>)}</select></td><td><button className="login-button" disabled={openingProof} onClick={() => void openApplication(proof.id)}>{openingProof ? "OPENING…" : "OPEN APPLICATION"}</button></td></tr>)}</tbody></table></div>
             <div className="admin-reviewer"><small>Showing {(data.proofs ?? []).length} of {data.pagination?.total ?? data.stats?.total ?? 0} submitted applications</small><div><button className="login-button" disabled={busy || page <= 1} onClick={() => void refresh(page - 1)}>PREVIOUS</button> <button className="login-button" disabled={busy || page >= (data.pagination?.totalPages ?? 1)} onClick={() => void refresh(page + 1)}>NEXT</button></div></div>
           </section>
-          {application && <section className="panel admin-section"><div className="panel-head"><span className="panel-title">Full proof application</span><button className="login-button" onClick={() => setApplication(null)}>CLOSE</button></div>
+          {application && <section ref={applicationPanelRef} className="panel admin-section"><div className="panel-head"><span className="panel-title">Full proof application</span><button className="login-button" onClick={() => setApplication(null)}>CLOSE</button></div>
             <div className="panel-kicker">{application.proof.id} · {application.proof.status}</div><h2>{application.proof.title}</h2><p>{application.proof.description}</p>
             <div className="admin-reviewer"><span><strong>Submitted by</strong><small>{application.proof.creator} · Pi UID {application.proof.creator_pi_uid}</small></span><span><strong>Category</strong><small>{formatProofCategory(application.proof.category)}</small></span><span><strong>Submitted</strong><small>{new Date(application.proof.created_at).toLocaleString()}</small></span></div>
             <h3>Claim scope</h3><pre>{JSON.stringify(application.proof.scope, null, 2)}</pre><h3>Submitter evidence notes</h3><p>{application.proof.evidence_notes}</p>
