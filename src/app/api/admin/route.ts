@@ -15,18 +15,22 @@ async function authorize(request: Request) {
 }
 
 export async function GET(request: Request) {
+  const pageParam = Number(new URL(request.url).searchParams.get("page") ?? "1");
+  const page = Number.isInteger(pageParam) && pageParam > 0 ? pageParam : 1;
+  const pageSize = 100;
+  const offset = (page - 1) * pageSize;
   const access = await authorize(request);
   if ("response" in access) return access.response;
   try {
     const pool = getDbPool();
-    const [proofs, reviewers, admins, counts, audit] = await Promise.all([
+    const [proofs, reviewers, admins, counts, audit, proofCount] = await Promise.all([
       pool.query(
         `SELECT pr.id, pr.title, pr.description, pr.category, pr.scope, pr.status, pr.created_at,
                 u.display_name AS creator, pr.reviewer_quorum,
                 (SELECT COUNT(*)::int FROM verification_assignments va WHERE va.proof_request_id = pr.id AND va.status = 'ASSIGNED') AS assigned_reviewers,
                 (SELECT COUNT(*)::int FROM verification_submissions vs JOIN verification_assignments va ON va.id = vs.assignment_id WHERE va.proof_request_id = pr.id) AS completed_reviews
          FROM proof_requests pr JOIN users u ON u.id = pr.creator_id
-         ORDER BY pr.created_at DESC LIMIT 100`
+         ORDER BY pr.created_at DESC LIMIT $1 OFFSET $2`, [pageSize, offset]
       ),
       pool.query(
         `SELECT u.id, u.pi_uid, u.display_name, u.reputation_score, rp.enabled, rp.opted_in_at,
@@ -46,12 +50,14 @@ export async function GET(request: Request) {
           (SELECT COUNT(*)::int FROM reviewer_profiles WHERE enabled = TRUE) AS reviewers`
       ),
       pool.query("SELECT actor_name, action, target_type, target_id, details, created_at FROM admin_audit_logs ORDER BY created_at DESC LIMIT 30"),
+      pool.query("SELECT COUNT(*)::int AS total FROM proof_requests"),
     ]);
     return NextResponse.json({
       success: true,
       identity: { username: access.identity.username, role: access.role },
       stats: counts.rows[0],
       proofs: proofs.rows,
+      pagination: { page, pageSize, total: proofCount.rows[0].total, totalPages: Math.max(1, Math.ceil(proofCount.rows[0].total / pageSize)) },
       reviewers: reviewers.rows,
       admins: access.role === "OWNER" ? admins.rows : [],
       audit: audit.rows,
