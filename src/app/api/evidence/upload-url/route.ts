@@ -25,7 +25,7 @@ export async function POST(request: Request) {
     if (!owner.rowCount) return NextResponse.json({ success: false, error: "Proof not found or you do not have permission to add evidence." }, { status: 404 });
     const signed = await createEvidenceUpload({ proofId: parsed.data.proofId, mediaType: parsed.data.mediaType, byteSize: parsed.data.byteSize, sha256: parsed.data.sha256 });
     const evidence = await db.query("INSERT INTO evidence (proof_request_id, contributor_id, storage_key, content_sha256, media_type, byte_size, metadata, status) VALUES ($1,$2,$3,$4,$5,$6,$7::jsonb,'UPLOADING') RETURNING id, received_at", [parsed.data.proofId, owner.rows[0].contributor_id, signed.key, parsed.data.sha256.toLowerCase(), parsed.data.mediaType, parsed.data.byteSize, JSON.stringify({ originalFileName: parsed.data.fileName })]);
-    return NextResponse.json({ success: true, evidence: { id: evidence.rows[0].id, receivedAt: evidence.rows[0].received_at }, upload: { url: signed.uploadUrl, method: "PUT", headers: signed.requiredHeaders, expiresIn: signed.expiresIn } }, { status: 201 });
+    return NextResponse.json({ success: true, evidence: { id: evidence.rows[0].id, receivedAt: evidence.rows[0].received_at }, upload: { method: "POST" } }, { status: 201 });
   } catch (error) {
     const message = error instanceof Error ? error.message : "";
     return NextResponse.json({ success: false, error: message.includes("not configured") ? message : "Evidence upload could not be initialized." }, { status: message.includes("not configured") ? 503 : 400 });
