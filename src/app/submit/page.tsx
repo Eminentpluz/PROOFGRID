@@ -73,7 +73,7 @@ export default function SubmitProofPage() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand" href="/"><img className="brand-mark" src="/proofgrid-mark.svg" alt="" /><span>PROOFGRID</span></Link>
-        <span className="network-pill"><i className="dot" /> PI TESTNET</span>
+        <div className="library-top-actions"><span className="network-pill"><i className="dot" /> PI TESTNET</span><Link className="login-button library-submit-link" href="/my-submissions">MY SUBMISSIONS</Link></div>
       </header>
       <section className="form-wrap">
         <Link className="back-link" href="/">← Back to overview</Link>
@@ -112,6 +112,7 @@ export default function SubmitProofPage() {
           <p>Proof ID</p><code>{result.proof.id}</code>
           <p>Status: <strong>{result.proof.status}</strong></p>
           <p className="form-help">{result.notice}</p>
+          <Link className="login-button" href="/my-submissions">OPEN MY SUBMISSIONS ↗</Link>
           <EvidenceUpload proofId={result.proof.id} accessToken={accessToken} initialFile={selectedEvidenceFile ?? undefined} />
         </section>}
       </section>
