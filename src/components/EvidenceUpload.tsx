@@ -3,7 +3,7 @@
 import { useState } from "react";
 import { initializePiSDK } from "@/lib/pi-client";
 
-type Props = { proofId: string };
+type Props = { proofId: string; initialFile?: File };
 const MAX_BYTES = 20 * 1024 * 1024;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime", "application/pdf"];
 
@@ -52,7 +52,7 @@ export default function EvidenceUpload({ proofId }: Props) {
     <section className="panel" style={{ marginTop: 20, padding: 20 }}>
       <div className="eyebrow">EVIDENCE VAULT</div>
       <h3>Attach supporting evidence</h3>
-      <p className="form-help">Private upload · SHA-256 integrity check · Maximum 20 MB</p>
+      <p className="form-help">Private upload · server-side transfer · SHA-256 integrity check · Maximum 20 MB</p>
       <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
       {file && <p className="form-help">{file.name} · {(file.size / 1024 / 1024).toFixed(2)} MB</p>}
       {error && <p className="error" role="alert">{error}</p>}
