@@ -16,19 +16,16 @@ export async function GET() {
           (SELECT COUNT(DISTINCT reviewer_id)::int FROM verification_assignments WHERE status = 'ASSIGNED') AS active_reviewers`
       ),
       pool.query(
-        `SELECT event_type, reference_id, occurred_at, evidence_hash
+        `SELECT event_type, reference_id, occurred_at
          FROM (
-           SELECT 'PROOF_SUBMITTED'::text AS event_type, id AS reference_id, created_at AS occurred_at, NULL::text AS evidence_hash
+           SELECT 'PROOF_SUBMITTED'::text AS event_type, id AS reference_id, created_at AS occurred_at
            FROM proof_requests
            UNION ALL
-           SELECT 'EVIDENCE_INTEGRITY_VERIFIED', proof_request_id, COALESCE((metadata->>'integrityVerifiedAt')::timestamptz, received_at), content_sha256
-           FROM evidence WHERE status = 'AVAILABLE'
-           UNION ALL
-           SELECT 'INDEPENDENT_REVIEW_SUBMITTED', va.proof_request_id, vs.submitted_at, NULL::text
+           SELECT 'INDEPENDENT_REVIEW_SUBMITTED', va.proof_request_id, vs.submitted_at
            FROM verification_submissions vs
            JOIN verification_assignments va ON va.id = vs.assignment_id
            UNION ALL
-           SELECT 'PROOF_PASSPORT_ISSUED', proof_request_id, COALESCE(issued_at, created_at), NULL::text
+           SELECT 'PROOF_PASSPORT_ISSUED', proof_request_id, COALESCE(issued_at, created_at)
            FROM proof_records WHERE status = 'VERIFIED'
          ) events
          ORDER BY occurred_at DESC
@@ -49,7 +46,6 @@ export async function GET() {
         type: event.event_type,
         proofId: event.reference_id,
         occurredAt: event.occurred_at,
-        evidenceHash: event.evidence_hash,
       })),
     }, { headers: { "Cache-Control": "no-store, max-age=0" } });
   } catch {
