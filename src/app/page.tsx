@@ -20,7 +20,7 @@ export default function HomePage() {
   const [error, setError] = useState<string | null>(null);
   const [network, setNetwork] = useState<NetworkOverview | null>(null);
   const [networkUnavailable, setNetworkUnavailable] = useState(false);
-  const [isMainnet, setIsMainnet] = useState(false);
+  const [isMainnet, setIsMainnet] = useState<boolean | null>(null);
 
   useEffect(() => {
     setIsMainnet(window.location.hostname === "proofgrid-mainnet.vercel.app");
@@ -73,7 +73,7 @@ export default function HomePage() {
           <a className="pg-nav-item" href="#process"><span>⌘</span> How it works</a>
         </nav>
         <div className="pg-sidebar-bottom">
-          <div className="pg-network-card"><span className="pg-live-dot" /><div><strong>{isMainnet ? "Pi Mainnet" : "Pi Testnet"}</strong><small>{isMainnet ? "Production network" : "Staging environment"}</small></div><span className="pg-network-arrow">↗</span></div>
+          <div className="pg-network-card"><span className="pg-live-dot" /><div><strong>{isMainnet === null ? "Pi Network" : isMainnet ? "Pi Mainnet" : "Pi Testnet"}</strong><small>{isMainnet === null ? "Checking network…" : isMainnet ? "Production network" : "Staging environment"}</small></div><span className="pg-network-arrow">↗</span></div>
           <div className="pg-sidebar-foot">PROOFGRID <span>BUILD 0.1</span></div>
         </div>
       </aside>
@@ -83,7 +83,7 @@ export default function HomePage() {
           <div className="pg-mobile-brand"><img className="pg-logo-symbol" src="/proofgrid-mark.svg" alt="" /><strong>PROOF<span className="pg-logo-accent">GRID</span></strong></div>
           <div className="pg-breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
           <div className="pg-header-actions">
-            <span className="pg-testnet-chip"><i /> {isMainnet ? "MAINNET" : "TESTNET"}</span>
+            <span className="pg-testnet-chip"><i /> {isMainnet === null ? "NETWORK" : isMainnet ? "MAINNET" : "TESTNET"}</span>
             {accessToken && <SubmitterNotificationBell token={accessToken} />}
             {accessToken && <Link className="pg-connect" href="/my-submissions">MY SUBMISSIONS</Link>}
             <button className="pg-connect" onClick={signInWithPi} disabled={busy}>{busy ? "CONNECTING…" : username ? `π ${username}` : "CONNECT PI WALLET"}</button>
@@ -119,7 +119,7 @@ export default function HomePage() {
             <article className="pg-stat-card"><div className="pg-stat-top"><span>TOTAL PROOFS</span><i>◈</i></div><strong>{network ? network.stats.totalProofs.toLocaleString() : networkUnavailable ? "—" : "…"}</strong><small>{network ? network.stats.totalProofs === 0 ? "Be the first to submit a proof" : "Claims registered on the network" : networkUnavailable ? "Live metrics unavailable" : "Connecting to live data"}</small></article>
             <article className="pg-stat-card"><div className="pg-stat-top"><span>VERIFIED PASSPORTS</span><i>✓</i></div><strong>{network ? network.stats.verifiedProofs.toLocaleString() : networkUnavailable ? "—" : "…"}</strong><small>{network ? network.stats.verifiedProofs === 0 ? "Awaiting first consensus" : "Issued after human consensus" : networkUnavailable ? "Live metrics unavailable" : "Connecting to live data"}</small></article>
             <article className="pg-stat-card"><div className="pg-stat-top"><span>UNDER REVIEW</span><i>◷</i></div><strong>{network ? network.stats.underReview.toLocaleString() : networkUnavailable ? "—" : "…"}</strong><small>{network ? network.stats.underReview === 0 ? "No claims currently in review" : "Claims awaiting reviewer decisions" : networkUnavailable ? "Live metrics unavailable" : "Connecting to live data"}</small></article>
-            <article className="pg-stat-card"><div className="pg-stat-top"><span>ACTIVE REVIEWERS</span><i>⌘</i></div><strong>{network ? network.stats.activeReviewers.toLocaleString() : networkUnavailable ? "—" : "…"}</strong><small>{network ? network.stats.activeReviewers === 0 ? "No open reviewer assignments" : "Reviewers with open assignments" : networkUnavailable ? "Live metrics unavailable" : "Connecting to live data"}</small></article>
+            <article className="pg-stat-card"><div className="pg-stat-top"><span>ASSIGNED REVIEWERS</span><i>⌘</i></div><strong>{network ? network.stats.activeReviewers.toLocaleString() : networkUnavailable ? "—" : "…"}</strong><small>{network ? network.stats.activeReviewers === 0 ? "No open reviewer assignments" : "Reviewers with open assignments" : networkUnavailable ? "Live metrics unavailable" : "Connecting to live data"}</small></article>
           </section>
 
           <section className="pg-lower-grid">
@@ -146,7 +146,7 @@ export default function HomePage() {
               {categories.map((category) => <article className="pg-category" key={category.value}><div className="pg-category-top"><span>{category.icon}</span><small>{category.count}</small></div><strong>{category.label}</strong><p>{category.detail}</p><span className="pg-category-line" /></article>)}
             </div>
           </section>
-          <footer className="pg-footer"><span>© PROOFGRID · EVIDENCE FIRST</span><span><Link href="/privacy">PRIVACY</Link> · {isMainnet ? "PI MAINNET" : "PI STAGING / TESTNET"} {!isMainnet && <><i /> TEST PI HAS NO REAL-VALUE</>}</span></footer>
+          <footer className="pg-footer"><span>© PROOFGRID · EVIDENCE FIRST</span><span><Link href="/privacy">PRIVACY</Link> · {isMainnet === null ? "PI NETWORK" : isMainnet ? "PI MAINNET" : "PI STAGING / TESTNET"} {isMainnet === false && <><i /> TEST PI HAS NO REAL-VALUE</>}</span></footer>
           {error && <p className="pg-error" role="alert">{error}</p>}
         </div>
       </div>

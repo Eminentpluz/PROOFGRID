@@ -23,7 +23,7 @@ export default function SubmitProofPage() {
   const [customCategory, setCustomCategory] = useState("");
   const [selectedEvidenceFile, setSelectedEvidenceFile] = useState<File | null>(null);
   const [accessToken, setAccessToken] = useState("");
-  const [isMainnet, setIsMainnet] = useState(false);
+  const [isMainnet, setIsMainnet] = useState<boolean | null>(null);
 
   useEffect(() => {
     setIsMainnet(window.location.hostname === "proofgrid-mainnet.vercel.app");
@@ -79,14 +79,14 @@ export default function SubmitProofPage() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand" href="/"><img className="brand-mark" src="/proofgrid-mark.svg" alt="" /><span>PROOFGRID</span></Link>
-        <div className="library-top-actions"><span className="network-pill"><i className="dot" /> PI {isMainnet ? "MAINNET" : "TESTNET"}</span>{accessToken && <SubmitterNotificationBell token={accessToken} />}<Link className="login-button library-submit-link" href="/my-submissions">MY SUBMISSIONS</Link></div>
+        <div className="library-top-actions"><span className="network-pill"><i className="dot" /> PI {isMainnet === null ? "NETWORK" : isMainnet ? "MAINNET" : "TESTNET"}</span>{accessToken && <SubmitterNotificationBell token={accessToken} />}<Link className="login-button library-submit-link" href="/my-submissions">MY SUBMISSIONS</Link></div>
       </header>
       <section className="form-wrap">
         <Link className="back-link" href="/">← Back to overview</Link>
         <div className="eyebrow">CONTRIBUTE TO THE PROOF NETWORK</div>
         <h1>Submit a proof.</h1>
         <p className="hero-copy">Document a specific, observable Web3 claim. Pi identity is verified on the server before the claim is saved.</p>
-        <div className="form-notice">{isMainnet ? "PI MAINNET · Use your Pi Mainnet account. Do not submit private keys, seed phrases, passwords or personally identifying information." : "PI TESTNET · Test environment. Do not submit private keys, seed phrases, passwords or personally identifying information."}</div>
+        <div className="form-notice">{isMainnet === null ? "PI NETWORK · Confirm you are using the network selected for this app. Do not submit private keys, seed phrases, passwords or personally identifying information." : isMainnet ? "PI MAINNET · Use your Pi Mainnet account. Do not submit private keys, seed phrases, passwords or personally identifying information." : "PI TESTNET · Test environment. Do not submit private keys, seed phrases, passwords or personally identifying information."}</div>
 
         <form className="proof-form panel" onSubmit={handleSubmit}>
           <label>Claim title<input name="title" minLength={5} maxLength={160} required placeholder="e.g. A protocol upgrade is live on the stated network" /></label>
@@ -122,7 +122,7 @@ export default function SubmitProofPage() {
           <EvidenceUpload proofId={result.proof.id} accessToken={accessToken} initialFile={selectedEvidenceFile ?? undefined} />
         </section>}
       </section>
-      <footer className="footer"><span>PROOFGRID · EVIDENCE FIRST</span><span>{isMainnet ? "PI MAINNET" : "PI STAGING / TESTNET"}</span></footer>
+      <footer className="footer"><span>PROOFGRID · EVIDENCE FIRST</span><span>{isMainnet === null ? "PI NETWORK" : isMainnet ? "PI MAINNET" : "PI STAGING / TESTNET"}</span></footer>
     </main>
   );
 }
