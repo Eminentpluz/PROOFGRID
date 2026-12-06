@@ -38,7 +38,7 @@ async function ownedProof(proofId: string, uid: string) {
 export async function GET(request: Request, context: { params: Promise<{ proofId: string }> }) {
   const { proofId } = await context.params;
   if (!z.string().uuid().safeParse(proofId).success) return NextResponse.json({ success: false, error: "Invalid application ID." }, { status: 400 });
-  let user;
+  let user: { uid: string; username: string } | null;
   try { user = await getIdentity(request); } catch { return NextResponse.json({ success: false, error: "Pi identity service is unavailable." }, { status: 502 }); }
   if (!user) return NextResponse.json({ success: false, error: "Sign in with Pi to open this application." }, { status: 401 });
   try {
