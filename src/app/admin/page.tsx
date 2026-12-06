@@ -15,6 +15,7 @@ type AdminData = {
   audit?: { actor_name: string; action: string; target_type: string; target_id: string; created_at: string }[];
   pagination?: { page: number; pageSize: number; total: number; totalPages: number };
 };
+type AdminMessage = { id:string; sender_name:string; sender_role:string; message:string; created_at:string };
 type ProofApplication = {
   success: boolean; error?: string;
   proof: { id: string; title: string; description: string; category: string; scope: Record<string, unknown>; evidence_notes: string; status: string; created_at: string; creator: string; creator_pi_uid: string };
@@ -35,6 +36,9 @@ export default function AdminPage() {
   const [page, setPage] = useState(1);
   const [application, setApplication] = useState<ProofApplication | null>(null);
   const [openingProof, setOpeningProof] = useState(false);
+  const [messages, setMessages] = useState<AdminMessage[]>([]);
+  const [messageDraft, setMessageDraft] = useState("");
+  const [sendingMessage, setSendingMessage] = useState(false);
   const applicationPanelRef = useRef<HTMLElement | null>(null);
 
   useEffect(() => {
@@ -84,6 +88,10 @@ export default function AdminPage() {
       const result = await response.json() as ProofApplication;
       if (!response.ok || !result.success) throw new Error(result.error ?? "Could not open this application.");
       setApplication(result);
+      const messageResponse = await fetch(`/api/admin/proofs/${proofId}/messages`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      const messageData = await messageResponse.json() as { success:boolean; messages?:AdminMessage[]; error?:string };
+      if (!messageResponse.ok || !messageData.success) throw new Error(messageData.error ?? "Message history could not be loaded.");
+      setMessages(messageData.messages ?? []); setMessageDraft("");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not open this application."); }
     finally { setOpeningProof(false); }
   }
@@ -113,7 +121,7 @@ export default function AdminPage() {
             <div className="admin-reviewer"><span><strong>Submitted by</strong><small>{application.proof.creator} · Pi UID {application.proof.creator_pi_uid}</small></span><span><strong>Category</strong><small>{formatProofCategory(application.proof.category)}</small></span><span><strong>Submitted</strong><small>{new Date(application.proof.created_at).toLocaleString()}</small></span></div>
             <h3>Claim scope</h3><pre>{JSON.stringify(application.proof.scope, null, 2)}</pre>{typeof application.proof.scope.sourceUrl === "string" && application.proof.scope.sourceUrl.startsWith("http") && <div className="claim-source-link"><span className="panel-kicker">PRIMARY SOURCE / EXPLORER</span><a href={application.proof.scope.sourceUrl} target="_blank" rel="noopener noreferrer">OPEN SOURCE LINK <span aria-hidden="true">↗</span></a><small>Open this link to inspect the original source. Confirm the domain and evidence before making a decision.</small></div>}<h3>Submitter evidence notes</h3><p>{application.proof.evidence_notes}</p>
             <h3>Evidence files ({application.evidence.length})</h3>{application.evidence.length === 0 ? <p className="empty-copy">No evidence files have been attached.</p> : application.evidence.map(item => <div className="admin-reviewer" key={item.id}><span><strong>{item.media_type} · {(item.byte_size / 1024).toFixed(1)} KB</strong><small>{item.status} · SHA-256 {item.content_sha256}</small><small>Received {new Date(item.received_at).toLocaleString()}</small></span>{item.downloadUrl ? <a className="login-button" href={item.downloadUrl} target="_blank" rel="noreferrer">OPEN EVIDENCE ↗</a> : <small>File unavailable or still processing</small>}</div>)}
-            <h3>Independent review history ({application.reviews.length})</h3>{application.reviews.length === 0 ? <p className="empty-copy">No reviewer decisions recorded.</p> : application.reviews.map(item => <div className="admin-reviewer" key={item.assignment_id}><span><strong>{item.reviewer} · {item.decision ?? item.assignment_status}</strong><small>{item.reviewer_pi_uid} · Assigned {new Date(item.assigned_at).toLocaleString()}</small>{item.rationale && <p>{item.rationale}</p>}</span><small>{item.submitted_at ? new Date(item.submitted_at).toLocaleString() : "Awaiting decision"}</small></div>)}
+            <section className="admin-message-panel"><h3>Response to submitter</h3><p className="empty-copy">Send feedback or request additional evidence. The submitter can read your message in their Messages page. This does not change the independent verification outcome.</p>{messages.length === 0 ? <p className="empty-copy">No messages sent yet.</p> : messages.map(item => <div className="admin-reviewer" key={item.id}><span><strong>{item.sender_name} · {item.sender_role}</strong><p>{item.message}</p></span><small>{new Date(item.created_at).toLocaleString()}</small></div>)}<form className="proof-form review-form" onSubmit={sendMessage}><label>Write a message<textarea value={messageDraft} onChange={event => setMessageDraft(event.target.value)} minLength={2} maxLength={4000} rows={4} required placeholder="Explain what needs clarification or what additional evidence is required." /></label><button className="submit-button" type="submit" disabled={sendingMessage || messageDraft.trim().length < 2}>{sendingMessage ? "SENDING…" : "SEND RESPONSE TO SUBMITTER"}</button></form></section>\n            <h3>Independent review history ({application.reviews.length})</h3>{application.reviews.length === 0 ? <p className="empty-copy">No reviewer decisions recorded.</p> : application.reviews.map(item => <div className="admin-reviewer" key={item.assignment_id}><span><strong>{item.reviewer} · {item.decision ?? item.assignment_status}</strong><small>{item.reviewer_pi_uid} · Assigned {new Date(item.assigned_at).toLocaleString()}</small>{item.rationale && <p>{item.rationale}</p>}</span><small>{item.submitted_at ? new Date(item.submitted_at).toLocaleString() : "Awaiting decision"}</small></div>)}
             {application.passport && <><h3>Issued Proof Passport</h3><p><strong>{application.passport.passport_code}</strong> · {application.passport.status}</p><p>{application.passport.outcome_summary}</p></>}
           </section>}
           <section className="panel admin-section"><div className="panel-head"><span className="panel-title">Reviewer management</span><span className="panel-kicker">{data.reviewers?.length ?? 0} REGISTERED</span></div>
