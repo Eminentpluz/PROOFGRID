@@ -96,6 +96,26 @@ export default function AdminPage() {
     finally { setOpeningProof(false); }
   }
 
+  async function sendMessage(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    if (!application || messageDraft.trim().length < 2 || sendingMessage) return;
+    setSendingMessage(true); setError(""); setNotice("");
+    try {
+      const response = await fetch(`/api/admin/proofs/${application.proof.id}/messages`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json", Authorization: `Bearer ${token}` },
+        body: JSON.stringify({ message: messageDraft }),
+      });
+      const result = await response.json() as { success: boolean; message?: AdminMessage; error?: string };
+      if (!response.ok || !result.success || !result.message) throw new Error(result.error ?? "Message could not be sent.");
+      setMessages(current => [...current, result.message as AdminMessage]);
+      setMessageDraft("");
+      setNotice("Response sent to the submitter. They can read it in their Messages page.");
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "Message could not be sent.");
+    } finally { setSendingMessage(false); }
+  }
+
   return (
     <main className="admin-shell">
       <header className="admin-topbar"><Link className="brand" href="/"><img className="brand-mark" src="/proofgrid-mark.svg" alt="" /><span>PROOFGRID</span></Link><span className="network-pill"><i className="dot" /> PI TESTNET · ADMIN</span></header>
