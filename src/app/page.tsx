@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { initializePiSDK } from "@/lib/pi-client";
 import { PROOF_CATEGORIES } from "@/lib/proof-categories";
+import SubmitterNotificationBell from "@/components/SubmitterNotificationBell";
 
 type PiLoginResponse = { success: boolean; user?: { uid: string; username: string }; error?: string };
 type NetworkOverview = { success: boolean; stats: { totalProofs: number; verifiedProofs: number; underReview: number; activeReviewers: number }; activity: { type: string; proofId: string; occurredAt: string; evidenceHash: string | null }[] };
@@ -14,6 +15,7 @@ const categories = PROOF_CATEGORIES;
 export default function HomePage() {
   const [username, setUsername] = useState<string | null>(null);
   const [piUid, setPiUid] = useState<string | null>(null);
+  const [accessToken, setAccessToken] = useState("");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [network, setNetwork] = useState<NetworkOverview | null>(null);
@@ -43,6 +45,7 @@ export default function HomePage() {
       if (!response.ok || !result.success || !result.user) throw new Error(result.error ?? "Pi sign-in could not be verified.");
       setUsername(result.user.username);
       setPiUid(result.user.uid);
+      setAccessToken(auth.accessToken);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Pi sign-in failed.");
     } finally { setBusy(false); }
@@ -56,7 +59,7 @@ export default function HomePage() {
         <nav className="pg-nav" aria-label="Main navigation">
           <a className="pg-nav-item active" href="#overview"><span>◫</span> Overview</a>
           <a className="pg-nav-item" href="#profile"><span>◎</span> My profile</a>
-          <Link className="pg-nav-item" href="/submit"><span>＋</span> Submit a proof</Link>\n          <Link className="pg-nav-item" href="/library"><span>▤</span> Evidence library</Link>
+          <Link className="pg-nav-item" href="/submit"><span>＋</span> Submit a proof</Link>\n          <Link className="pg-nav-item" href="/my-submissions"><span>▤</span> My submissions</Link>
         </nav>
         <div className="pg-side-label pg-side-label-spaced">PROOF NETWORK</div>
         <nav className="pg-nav" aria-label="Proof network">
@@ -75,6 +78,8 @@ export default function HomePage() {
           <div className="pg-breadcrumb"><span>Workspace</span><b>/</b><strong>Overview</strong></div>
           <div className="pg-header-actions">
             <span className="pg-testnet-chip"><i /> TESTNET</span>
+            {accessToken && <SubmitterNotificationBell token={accessToken} />}
+            {accessToken && <Link className="pg-connect" href="/my-submissions">MY SUBMISSIONS</Link>}
             <button className="pg-connect" onClick={signInWithPi} disabled={busy}>{busy ? "CONNECTING…" : username ? `π ${username}` : "CONNECT PI WALLET"}</button>
           </div>
         </header>
@@ -143,7 +148,7 @@ export default function HomePage() {
       <nav className="pg-mobile-dock" aria-label="Mobile navigation">
         <a className="selected" href="#overview"><span>◫</span><small>Home</small></a>
         <Link href="/submit"><span>＋</span><small>Submit</small></Link>
-        <Link href="/library"><span>▤</span><small>Library</small></Link>
+        <Link href="/my-submissions"><span>▤</span><small>My proofs</small></Link>
         <a href="#categories"><span>▦</span><small>Explore</small></a>
       </nav>
     </main>
