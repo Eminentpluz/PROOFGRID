@@ -21,6 +21,7 @@ export default function SubmitProofPage() {
   const [selectedCategory, setSelectedCategory] = useState<string>(PROOF_CATEGORIES[0].value);
   const [customCategory, setCustomCategory] = useState("");
   const [selectedEvidenceFile, setSelectedEvidenceFile] = useState<File | null>(null);
+  const [accessToken, setAccessToken] = useState("");
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -55,6 +56,7 @@ export default function SubmitProofPage() {
       });
       const data = await response.json() as SubmissionResult;
       if (!response.ok || !data.success) throw new Error(data.error ?? "Submission failed.");
+      setAccessToken(auth.accessToken);
       setResult(data);
       formElement.reset();
       setSelectedCategory(PROOF_CATEGORIES[0].value);
@@ -108,7 +110,7 @@ export default function SubmitProofPage() {
           <p>Proof ID</p><code>{result.proof.id}</code>
           <p>Status: <strong>{result.proof.status}</strong></p>
           <p className="form-help">{result.notice}</p>
-          <EvidenceUpload proofId={result.proof.id} initialFile={selectedEvidenceFile ?? undefined} />
+          <EvidenceUpload proofId={result.proof.id} accessToken={accessToken} initialFile={selectedEvidenceFile ?? undefined} />
         </section>}
       </section>
       <footer className="footer"><span>PROOFGRID · EVIDENCE FIRST</span><span>PI STAGING / TESTNET</span></footer>
