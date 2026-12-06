@@ -13,7 +13,7 @@ async function getUid(request: Request) {
   return parsed.success ? parsed.data.uid : null;
 }
 async function ensureTable() {
-  await getDbPool().query(\`
+  await getDbPool().query(`
     CREATE TABLE IF NOT EXISTS proof_messages (
       id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
       proof_request_id uuid NOT NULL REFERENCES proof_requests(id) ON DELETE CASCADE,
@@ -24,7 +24,7 @@ async function ensureTable() {
       created_at timestamptz NOT NULL DEFAULT now()
     );
     ALTER TABLE proof_messages ADD COLUMN IF NOT EXISTS read_at timestamptz;
-  \`);
+  `);
 }
 export async function GET(request: Request) {
   let uid: string | null;
@@ -33,12 +33,12 @@ export async function GET(request: Request) {
   try {
     await ensureTable();
     const result = await getDbPool().query(
-      \`SELECT pm.id, pm.proof_request_id AS "proofId", p.title AS "proofTitle",
+      `SELECT pm.id, pm.proof_request_id AS "proofId", p.title AS "proofTitle",
         pm.sender_name AS "senderName", pm.message, pm.created_at AS "createdAt", pm.read_at AS "readAt"
        FROM proof_messages pm JOIN proof_requests p ON p.id = pm.proof_request_id
        JOIN users u ON u.id = p.creator_id
        WHERE u.pi_uid = $1 AND pm.sender_role = 'ADMIN'
-       ORDER BY pm.created_at DESC LIMIT 20\`,
+       ORDER BY pm.created_at DESC LIMIT 20`,
       [uid],
     );
     return NextResponse.json({ success: true, notifications: result.rows, unreadCount: result.rows.filter((item) => !item.readAt).length }, { headers: { "Cache-Control": "no-store" } });
@@ -53,10 +53,10 @@ export async function PATCH(request: Request) {
   try {
     await ensureTable();
     await getDbPool().query(
-      \`UPDATE proof_messages pm SET read_at = now()
+      `UPDATE proof_messages pm SET read_at = now()
        FROM proof_requests p JOIN users u ON u.id = p.creator_id
        WHERE pm.proof_request_id = p.id AND u.pi_uid = $1
-         AND pm.sender_role = 'ADMIN' AND pm.id = ANY($2::uuid[])\`,
+         AND pm.sender_role = 'ADMIN' AND pm.id = ANY($2::uuid[])`,
       [uid, parsed.data.messageIds],
     );
     return NextResponse.json({ success: true });
