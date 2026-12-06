@@ -21,18 +21,18 @@ export async function GET(request: Request) {
   if (!user) return NextResponse.json({ success: false, error: "Sign in with Pi to view your submissions." }, { status: 401 });
   try {
     const result = await getDbPool().query(
-      \`SELECT p.id, p.title, p.description, p.category, p.scope, p.evidence_notes, p.status, p.created_at, p.updated_at,
+      `SELECT p.id, p.title, p.description, p.category, p.scope, p.evidence_notes, p.status, p.created_at, p.updated_at,
         (SELECT COUNT(*)::int FROM evidence e WHERE e.proof_request_id = p.id AND e.metadata->>'permanentlyDeletedAt' IS NULL) AS evidence_count,
         (SELECT json_build_object('passport_code', pr.passport_code, 'status', pr.status, 'outcome_summary', pr.outcome_summary)
          FROM proof_records pr WHERE pr.proof_request_id = p.id LIMIT 1) AS passport
        FROM proof_requests p JOIN users u ON u.id = p.creator_id
-       WHERE u.pi_uid = $1 ORDER BY p.created_at DESC LIMIT 100\`,
+       WHERE u.pi_uid = $1 ORDER BY p.created_at DESC LIMIT 100`,
       [user.uid],
     );
     const proofs = await Promise.all(result.rows.map(async (proof) => {
       const evidenceResult = await getDbPool().query(
-        \`SELECT id, content_sha256, media_type, byte_size, received_at, status, metadata
-         FROM evidence WHERE proof_request_id = $1 AND metadata->>'permanentlyDeletedAt' IS NULL ORDER BY received_at ASC\`,
+        `SELECT id, content_sha256, media_type, byte_size, received_at, status, metadata
+         FROM evidence WHERE proof_request_id = $1 AND metadata->>'permanentlyDeletedAt' IS NULL ORDER BY received_at ASC`,
         [proof.id],
       );
       const evidence = await Promise.all(evidenceResult.rows.map(async (item) => {
