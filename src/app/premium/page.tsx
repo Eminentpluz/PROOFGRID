@@ -29,7 +29,7 @@ export default function PremiumPage() {
   const [accessToken, setAccessToken] = useState("");
 
   async function api(path: string, token: string, payload?: Record<string, unknown>): Promise<ApiData> {
-    const response = await fetch(new URL(path, window.location.origin).toString(), {
+    const response = await fetch(path, {
       method: payload ? "POST" : "GET",
       headers: { Authorization: "Bearer " + token, ...(payload ? { "Content-Type": "application/json" } : {}) },
       body: payload ? JSON.stringify(payload) : undefined,
@@ -84,39 +84,63 @@ export default function PremiumPage() {
   }
 
   async function payWithPi() {
+    let stage = "Validating Premium quote";
     if (!quote?.orderId || !quote.quoteExpiresAt || !accessToken) {
       setError("Connect your Pi account and request a fresh quote first."); return;
     }
-    if (Date.now() > new Date(quote.quoteExpiresAt).getTime()) {
+    const expiry = Date.parse(quote.quoteExpiresAt);
+    const amount = Number(quote.amountPi);
+    if (!Number.isFinite(expiry)) {
+      setError("The quote expiry is invalid. Refresh the Pi price quote."); return;
+    }
+    if (Date.now() > expiry) {
       setError("This quote expired. Refresh the quote before paying."); return;
     }
-    setBusy(true); setError(""); setMessage("Opening Pi Wallet. Confirm the displayed payment in your wallet.");
+    if (!Number.isFinite(amount) || amount <= 0) {
+      setError("The quoted Pi payment amount is invalid. Refresh the quote."); return;
+    }
+
+    setBusy(true); setError(""); setMessage("Opening Pi Wallet. Review and approve the payment in your wallet.");
     try {
+      stage = "Initializing Pi SDK for payment";
       const pi = await initializePiSDK();
+      stage = "Opening Pi Wallet payment request";
       pi.createPayment({
-        amount: Number(quote.amountPi),
+        amount,
         memo: "PROOFGRID Premium lifetime",
         metadata: { orderId: quote.orderId, product: "premium_lifetime" },
       }, {
         onReadyForServerApproval: async (paymentId) => {
           try {
             await api("/api/premium/approve", accessToken, { paymentId, orderId: quote.orderId });
-          } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment approval failed."); }
+            setMessage("Payment approved by PROOFGRID. Complete the transaction in Pi Wallet.");
+          } catch (cause) {
+            console.error("[premium-payment] Server approval failed:", cause);
+            setBusy(false);
+            setError("Server-side payment approval: " + (cause instanceof Error ? cause.message : String(cause)));
+          }
         },
         onReadyForServerCompletion: async (paymentId, txid) => {
           try {
             await api("/api/premium/complete", accessToken, { paymentId, orderId: quote.orderId, txid });
             setPremium(true);
             setMessage("Payment verified. PROOFGRID Premium is now active on this Pi account.");
-          } catch (cause) { setError(cause instanceof Error ? cause.message : "Payment completion is pending. Reconnect to recover it."); }
-          finally { setBusy(false); }
+          } catch (cause) {
+            console.error("[premium-payment] Completion failed:", cause);
+            setError("Blockchain payment completion: " + (cause instanceof Error ? cause.message : String(cause)));
+          } finally { setBusy(false); }
         },
         onCancel: () => { setBusy(false); setMessage("Payment cancelled. No Premium access was granted."); },
-        onError: (cause) => { setBusy(false); setError(cause instanceof Error ? cause.message : "Pi Wallet could not complete the payment."); },
+        onError: (cause) => {
+          console.error("[premium-payment] Pi SDK payment error:", cause);
+          setBusy(false);
+          setError("Pi Wallet payment: " + (cause instanceof Error ? cause.name + ": " + cause.message : String(cause)));
+        },
       });
     } catch (cause) {
+      console.error("[premium-payment] " + stage + " failed:", cause);
       setBusy(false);
-      setError(cause instanceof Error ? cause.message : "Pi Wallet could not be opened.");
+      setError(stage + ": " + (cause instanceof Error ? cause.name + ": " + cause.message : String(cause)));
     }
   }
 
