@@ -13,6 +13,14 @@ type AdminData = {
   reviewers?: { id: string; pi_uid: string; display_name: string; reputation_score: string; enabled: boolean; open_assignments: number; completed_reviews: number }[];
   admins?: { pi_uid: string; display_name: string; role: string; created_at: string }[];
   audit?: { actor_name: string; action: string; target_type: string; target_id: string; created_at: string }[];
+  pagination?: { page: number; pageSize: number; total: number; totalPages: number };
+};
+type ProofApplication = {
+  success: boolean; error?: string;
+  proof: { id: string; title: string; description: string; category: string; scope: Record<string, unknown>; evidence_notes: string; status: string; created_at: string; creator: string; creator_pi_uid: string };
+  evidence: { id: string; content_sha256: string; media_type: string; byte_size: number; received_at: string; status: string; downloadUrl: string | null }[];
+  reviews: { assignment_id: string; assignment_status: string; assigned_at: string; reviewer: string; reviewer_pi_uid: string; decision: string | null; rationale: string | null; submitted_at: string | null }[];
+  passport: { passport_code: string; status: string; outcome_summary: string } | null;
 };
 
 export default function AdminPage() {
@@ -24,6 +32,9 @@ export default function AdminPage() {
   const [displayName, setDisplayName] = useState("");
   const [role, setRole] = useState<"ADMIN" | "MODERATOR">("MODERATOR");
   const [notice, setNotice] = useState("");
+  const [page, setPage] = useState(1);
+  const [application, setApplication] = useState<ProofApplication | null>(null);
+  const [openingProof, setOpeningProof] = useState(false);
 
   async function signIn() {
     setBusy(true); setError(""); setNotice("");
@@ -31,13 +42,13 @@ export default function AdminPage() {
       const pi = await initializePiSDK();
       const auth = await pi.authenticate(["username"], () => undefined);
       setToken(auth.accessToken);
-      const response = await fetch("/api/admin", { headers: { Authorization: `Bearer ${auth.accessToken}` }, cache: "no-store" });
+      const response = await fetch("/api/admin?page=1", { headers: { Authorization: `Bearer ${auth.accessToken}` }, cache: "no-store" });
       const result = await response.json() as AdminData;
       if (!response.ok || !result.success) {
         if (result.piUid) setPiUid(result.piUid);
         throw new Error(result.error ?? "Admin access could not be verified.");
       }
-      setData(result);
+      setData(result); setPage(1); setApplication(null);
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Pi sign-in failed."); }
     finally { setBusy(false); }
   }
@@ -54,11 +65,22 @@ export default function AdminPage() {
     finally { setBusy(false); }
   }
 
-  async function refresh() {
-    const response = await fetch("/api/admin", { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+  async function refresh(nextPage = page) {
+    const response = await fetch(`/api/admin?page=${nextPage}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
     const result = await response.json() as AdminData;
-    if (response.ok && result.success) setData(result);
+    if (response.ok && result.success) { setData(result); setPage(nextPage); }
     else throw new Error(result.error ?? "Could not refresh admin data.");
+  }
+
+  async function openApplication(proofId: string) {
+    setOpeningProof(true); setError(""); setApplication(null);
+    try {
+      const response = await fetch(`/api/admin/proofs/${proofId}`, { headers: { Authorization: `Bearer ${token}` }, cache: "no-store" });
+      const result = await response.json() as ProofApplication;
+      if (!response.ok || !result.success) throw new Error(result.error ?? "Could not open this application.");
+      setApplication(result);
+    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not open this application."); }
+    finally { setOpeningProof(false); }
   }
 
   return (
@@ -77,9 +99,18 @@ export default function AdminPage() {
             <article className="panel"><span className="panel-kicker">UNDER REVIEW</span><strong>{data.stats?.reviewing ?? 0}</strong></article>
             <article className="panel"><span className="panel-kicker">ACTIVE REVIEWERS</span><strong>{data.stats?.reviewers ?? 0}</strong></article>
           </div>
-          <section className="panel admin-section"><div className="panel-head"><span className="panel-title">Submission queue</span><span className="panel-kicker">LATEST 100</span></div>
-            <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CLAIM</th><th>SUBMITTER</th><th>STATUS</th><th>REVIEW PROGRESS</th><th>ASSIGN</th></tr></thead><tbody>{(data.proofs ?? []).map(proof => <tr key={proof.id}><td><strong>{proof.title}</strong><small>{formatProofCategory(proof.category)} · {proof.id.slice(0,8)}</small></td><td>{proof.creator}</td><td><span className={`admin-status status-${proof.status.toLowerCase()}`}>{proof.status}</span></td><td>{proof.completed_reviews}/{proof.reviewer_quorum} completed · {proof.assigned_reviewers} open</td><td><select aria-label={`Assign reviewer to ${proof.title}`} defaultValue="" onChange={event => { if (event.target.value) void act({ action: "assign_reviewer", proofId: proof.id, reviewerId: event.target.value }); }}><option value="">Choose reviewer</option>{(data.reviewers ?? []).filter(r => r.enabled && r.pi_uid !== "").map(r => <option key={r.id} value={r.id}>{r.display_name} · {r.open_assignments} open</option>)}</select></td></tr>)}</tbody></table></div>
+          <section className="panel admin-section"><div className="panel-head"><span className="panel-title">Submission queue</span><span className="panel-kicker">{data.pagination?.total ?? data.stats?.total ?? 0} TOTAL · PAGE {data.pagination?.page ?? page} / {data.pagination?.totalPages ?? 1}</span></div>
+            <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CLAIM</th><th>SUBMITTER</th><th>STATUS</th><th>REVIEW PROGRESS</th><th>ASSIGN</th><th>APPLICATION</th></tr></thead><tbody>{(data.proofs ?? []).map(proof => <tr key={proof.id}><td><strong>{proof.title}</strong><small>{formatProofCategory(proof.category)} · {proof.id.slice(0,8)}</small></td><td>{proof.creator}</td><td><span className={`admin-status status-${proof.status.toLowerCase()}`}>{proof.status}</span></td><td>{proof.completed_reviews}/{proof.reviewer_quorum} completed · {proof.assigned_reviewers} open</td><td><select aria-label={`Assign reviewer to ${proof.title}`} defaultValue="" onChange={event => { if (event.target.value) void act({ action: "assign_reviewer", proofId: proof.id, reviewerId: event.target.value }); }}><option value="">Choose reviewer</option>{(data.reviewers ?? []).filter(r => r.enabled && r.pi_uid !== "").map(r => <option key={r.id} value={r.id}>{r.display_name} · {r.open_assignments} open</option>)}</select></td><td><button className="login-button" disabled={openingProof} onClick={() => void openApplication(proof.id)}>{openingProof ? "OPENING…" : "OPEN APPLICATION"}</button></td></tr>)}</tbody></table></div>
+            <div className="admin-reviewer"><small>Showing {(data.proofs ?? []).length} of {data.pagination?.total ?? data.stats?.total ?? 0} submitted applications</small><div><button className="login-button" disabled={busy || page <= 1} onClick={() => void refresh(page - 1)}>PREVIOUS</button> <button className="login-button" disabled={busy || page >= (data.pagination?.totalPages ?? 1)} onClick={() => void refresh(page + 1)}>NEXT</button></div></div>
           </section>
+          {application && <section className="panel admin-section"><div className="panel-head"><span className="panel-title">Full proof application</span><button className="login-button" onClick={() => setApplication(null)}>CLOSE</button></div>
+            <div className="panel-kicker">{application.proof.id} · {application.proof.status}</div><h2>{application.proof.title}</h2><p>{application.proof.description}</p>
+            <div className="admin-reviewer"><span><strong>Submitted by</strong><small>{application.proof.creator} · Pi UID {application.proof.creator_pi_uid}</small></span><span><strong>Category</strong><small>{formatProofCategory(application.proof.category)}</small></span><span><strong>Submitted</strong><small>{new Date(application.proof.created_at).toLocaleString()}</small></span></div>
+            <h3>Claim scope</h3><pre>{JSON.stringify(application.proof.scope, null, 2)}</pre><h3>Submitter evidence notes</h3><p>{application.proof.evidence_notes}</p>
+            <h3>Evidence files ({application.evidence.length})</h3>{application.evidence.length === 0 ? <p className="empty-copy">No evidence files have been attached.</p> : application.evidence.map(item => <div className="admin-reviewer" key={item.id}><span><strong>{item.media_type} · {(item.byte_size / 1024).toFixed(1)} KB</strong><small>{item.status} · SHA-256 {item.content_sha256}</small><small>Received {new Date(item.received_at).toLocaleString()}</small></span>{item.downloadUrl ? <a className="login-button" href={item.downloadUrl} target="_blank" rel="noreferrer">OPEN EVIDENCE ↗</a> : <small>File unavailable or still processing</small>}</div>)}
+            <h3>Independent review history ({application.reviews.length})</h3>{application.reviews.length === 0 ? <p className="empty-copy">No reviewer decisions recorded.</p> : application.reviews.map(item => <div className="admin-reviewer" key={item.assignment_id}><span><strong>{item.reviewer} · {item.decision ?? item.assignment_status}</strong><small>{item.reviewer_pi_uid} · Assigned {new Date(item.assigned_at).toLocaleString()}</small>{item.rationale && <p>{item.rationale}</p>}</span><small>{item.submitted_at ? new Date(item.submitted_at).toLocaleString() : "Awaiting decision"}</small></div>)}
+            {application.passport && <><h3>Issued Proof Passport</h3><p><strong>{application.passport.passport_code}</strong> · {application.passport.status}</p><p>{application.passport.outcome_summary}</p></>}
+          </section>}
           <section className="panel admin-section"><div className="panel-head"><span className="panel-title">Reviewer management</span><span className="panel-kicker">{data.reviewers?.length ?? 0} REGISTERED</span></div>
             <div className="admin-reviewers">{(data.reviewers ?? []).map(reviewer => <div className="admin-reviewer" key={reviewer.id}><div><strong>{reviewer.display_name}</strong><small>{reviewer.pi_uid.slice(0,10)}… · {reviewer.completed_reviews} reviews · reputation {reviewer.reputation_score}</small></div><button className="login-button" disabled={busy} onClick={() => void act({ action: "set_reviewer", reviewerId: reviewer.id, enabled: !reviewer.enabled })}>{reviewer.enabled ? "DISABLE" : "ENABLE"}</button></div>)}</div>
           </section>
