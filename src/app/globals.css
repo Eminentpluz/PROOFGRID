@@ -559,3 +559,4 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
  .premium-card,.premium-side { padding:17px; }
  .premium-price { font-size:44px; }
 }
+\n/* Submission evidence picker and compact mobile navigation */\n.proof-form input[type="file"] { cursor:pointer; padding:11px; border-style:dashed; background:rgba(139,92,246,.07); }\n.proof-form input[type="file"]::file-selector-button { margin-right:12px; padding:8px 11px; border:1px solid rgba(196,181,253,.3); border-radius:7px; color:#f3eaff; background:rgba(139,92,246,.2); font:700 10px "Manrope",sans-serif; cursor:pointer; }\n@media (max-width:820px) { .pg-mobile-dock { grid-template-columns:repeat(3,minmax(0,1fr)); gap:2px; } }\n
