@@ -68,7 +68,6 @@ export async function POST(request: Request, context: { params: Promise<{ proofI
        VALUES ($1, $2, $3, 'SUBMITTER', $4) RETURNING id, sender_name, sender_role, message, created_at\`,
       [proofId, user.uid, user.username, parsed.data.message],
     );
-    await getDbPool().query("UPDATE proof_messages SET message = $2 WHERE id = $1", [result.rows[0].id, parsed.data.message]);
     return NextResponse.json({ success: true, message: { ...result.rows[0], message: parsed.data.message } }, { status: 201 });
   } catch { return NextResponse.json({ success: false, error: "Your reply could not be sent. Please try again." }, { status: 503 }); }
 }
