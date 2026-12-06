@@ -56,7 +56,7 @@ export default function HomePage() {
         <nav className="pg-nav" aria-label="Main navigation">
           <a className="pg-nav-item active" href="#overview"><span>◫</span> Overview</a>
           <a className="pg-nav-item" href="#profile"><span>◎</span> My profile</a>
-          <Link className="pg-nav-item" href="/submit"><span>＋</span> Submit a proof</Link>
+          <Link className="pg-nav-item" href="/submit"><span>＋</span> Submit a proof</Link>\n          <Link className="pg-nav-item" href="/library"><span>▤</span> Evidence library</Link>
         </nav>
         <div className="pg-side-label pg-side-label-spaced">PROOF NETWORK</div>
         <nav className="pg-nav" aria-label="Proof network">
