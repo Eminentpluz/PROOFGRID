@@ -26,4 +26,14 @@ export async function POST(request: Request) {
     const payment = await getPiPayment(body.paymentId, network);
     validatePremiumPayment(payment, order, identity, body.txid);
     const completion = payment.status?.developer_completed && payment.transaction?.verified
-   ...[truncated]
+      ? payment
+      : await piPlatformAction(body.paymentId, "complete", body.txid, network);
+    const verified = completion.status?.developer_completed && completion.transaction?.verified
+      ? completion
+      : await getPiPayment(body.paymentId, network);
+    await grantPremiumEntitlement(body.orderId, verified, body.txid);
+    return NextResponse.json({ success: true, premium: true });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Pi has not confirmed payment completion." }, { status: 409 });
+  }
+}

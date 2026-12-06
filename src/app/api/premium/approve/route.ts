@@ -24,4 +24,19 @@ export async function POST(request: Request) {
     if (new Date(order.expires_at).getTime() < Date.now()) return NextResponse.json({ success: false, error: "This checkout expired. Request a fresh quote." }, { status: 410 });
     const payment = await getPiPayment(body.paymentId, network);
     validatePremiumPayment(payment, order, identity);
-    const existing = await pool.query("SELECT id FROM premium_payment_orders WHERE pi_payment_id = ...[truncated]
+    const existing = await pool.query("SELECT id FROM premium_payment_orders WHERE pi_payment_id = $1 AND id <> $2", [body.paymentId, body.orderId]);
+    if (existing.rowCount) return NextResponse.json({ success: false, error: "This Pi payment is already linked to another order." }, { status: 409 });
+    if (!payment.status?.developer_approved) {
+      await piPlatformAction(body.paymentId, "approve", undefined, network);
+      const approved = await getPiPayment(body.paymentId, network);
+      if (!approved.status?.developer_approved) throw new Error("Pi has not confirmed server-side approval yet.");
+    }
+    await pool.query(
+      "UPDATE premium_payment_orders SET pi_payment_id = $2, status = 'APPROVED', payment_network = $3, updated_at = now() WHERE id = $1 AND status IN ('PENDING','APPROVED')",
+      [body.orderId, body.paymentId, payment.network ?? null],
+    );
+    return NextResponse.json({ success: true, approved: true });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Payment approval failed." }, { status: 400 });
+  }
+}

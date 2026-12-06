@@ -26,4 +26,15 @@ export async function POST(request: Request) {
     const txid = body.txid || payment.transaction?.txid;
     if (!txid) return NextResponse.json({ success: true, pending: true, message: "Payment is not yet submitted to the Pi blockchain." });
     validatePremiumPayment(payment, order, identity, txid);
-    const completion = payment.sta...[truncated]
+    const completion = payment.status?.developer_completed && payment.transaction?.verified
+      ? payment
+      : await piPlatformAction(body.paymentId, "complete", txid, network);
+    const verified = completion.status?.developer_completed && completion.transaction?.verified
+      ? completion
+      : await getPiPayment(body.paymentId, network);
+    await grantPremiumEntitlement(orderId, verified, txid);
+    return NextResponse.json({ success: true, premium: true });
+  } catch (error) {
+    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Payment recovery failed." }, { status: 409 });
+  }
+}

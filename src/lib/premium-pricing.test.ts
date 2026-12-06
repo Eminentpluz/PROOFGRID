@@ -48,4 +48,12 @@ describe("Pi app network routing", () => {
       process.env.PI_API_KEY = "testnet-only-key";
       delete process.env.PI_MAINNET_API_KEY;
       expect(hasPiApiKeyForNetwork("Pi Testnet")).toBe(true);
-      expect(hasPiApiKeyForNetwork("Pi Network")).toBe(false);...[truncated]
+      expect(hasPiApiKeyForNetwork("Pi Network")).toBe(false);
+    } finally {
+      if (previousTestnet === undefined) delete process.env.PI_API_KEY;
+      else process.env.PI_API_KEY = previousTestnet;
+      if (previousMainnet === undefined) delete process.env.PI_MAINNET_API_KEY;
+      else process.env.PI_MAINNET_API_KEY = previousMainnet;
+    }
+  });
+});
