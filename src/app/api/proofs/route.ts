@@ -12,6 +12,7 @@ const submissionSchema = z.object({
   // Categories are intentionally open text so new Web3 verticals can be added without a DB migration.
   category: z.string().trim().min(2).max(80).regex(/^[\p{L}\p{N}][\p{L}\p{N}\s&/().:_-]*$/u, "Enter a valid category name."),
   location: z.string().trim().min(3).max(240),
+  sourceUrl: z.string().trim().max(2048).refine((value) => value === "" || /^https?:\/\//i.test(value), "Use a valid http or https URL.").optional().default(""),
   observedAt: z.string().datetime({ offset: true }),
   evidenceNotes: z.string().trim().min(10).max(1500),
 });
@@ -80,7 +81,7 @@ export async function POST(request: Request) {
         parsed.data.title,
         parsed.data.description,
         parsed.data.category,
-        JSON.stringify({ location: parsed.data.location, observedAt: parsed.data.observedAt }),
+        JSON.stringify({ location: parsed.data.location, observedAt: parsed.data.observedAt, sourceUrl: parsed.data.sourceUrl || null }),
         parsed.data.evidenceNotes,
       ],
     );
