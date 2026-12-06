@@ -22,7 +22,7 @@ async function ensureTable() {
 }
 
 export async function GET(request: Request) {
-  const token = request.headers.get("authorization")?.replace(/^Bearer\\s+/i, "").trim();
+  const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
   if (!token) return NextResponse.json({ success:false, error:"Sign in with Pi to view your messages." }, { status:401 });
   try {
     const piResponse = await fetch("https://api.minepi.com/v2/me", { headers:{ Authorization:"Bearer " + token }, cache:"no-store" });
