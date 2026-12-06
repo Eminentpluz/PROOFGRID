@@ -45,6 +45,7 @@ export default function SubmitProofPage() {
         description: String(form.get("description") ?? ""),
         category,
         location: String(form.get("location") ?? ""),
+        sourceUrl: String(form.get("sourceUrl") ?? "").trim(),
         observedAt: new Date(String(form.get("observedAt") ?? "")).toISOString(),
         evidenceNotes: String(form.get("evidenceNotes") ?? ""),
       };
@@ -92,6 +93,7 @@ export default function SubmitProofPage() {
           {selectedCategory === "CUSTOM" && <label>Custom category<input name="customCategory" value={customCategory} onChange={(event) => setCustomCategory(event.target.value)} minLength={2} maxLength={80} required placeholder="e.g. Restaking, DePIN, account abstraction" /><span className="form-help">Use a short category name. It will be saved and shown to reviewers as entered.</span></label>}
           <label>What exactly did you observe?<textarea name="description" minLength={20} maxLength={5000} required rows={5} placeholder="State the claim clearly. Include the chain, protocol, contract or transaction reference where relevant. Avoid assumptions." /></label>
           <label>Network, chain or ecosystem<input name="location" minLength={3} maxLength={240} required placeholder="e.g. Pi Testnet, Ethereum, Solana, BNB Chain" /></label>
+          <label>Source / explorer link (optional)<input name="sourceUrl" type="url" maxLength={2048} placeholder="https://… (block explorer, official announcement, source)" /><span className="form-help">Add the exact page reviewers should open to verify this claim. Use a public https:// or http:// link.</span></label>
           <label>When was it observed?<input name="observedAt" type="datetime-local" required /></label>
           <label>Supporting evidence notes<textarea name="evidenceNotes" minLength={10} maxLength={1500} required rows={3} placeholder="Describe the explorer link, transaction hash, contract, screenshot, document or other evidence you intend to attach." /></label>
           <label>Attach evidence file (optional)
