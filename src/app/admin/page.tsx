@@ -4,6 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 import { initializePiSDK } from "@/lib/pi-client";
 import { formatProofCategory } from "@/lib/proof-categories";
+import AdminEvidenceVault from "@/components/AdminEvidenceVault";
 
 type AdminData = {
   success: boolean; error?: string; piUid?: string;
@@ -139,6 +140,7 @@ export default function AdminPage() {
             <div className="admin-table-wrap"><table className="admin-table"><thead><tr><th>CLAIM</th><th>SUBMITTER</th><th>STATUS</th><th>REVIEW PROGRESS</th><th>ASSIGN</th><th>APPLICATION</th></tr></thead><tbody>{(data.proofs ?? []).map(proof => <tr key={proof.id}><td data-label="CLAIM"><strong>{proof.title}</strong><small>{formatProofCategory(proof.category)} · {proof.id.slice(0,8)}</small></td><td data-label="SUBMITTER">{proof.creator}</td><td data-label="STATUS"><span className={`admin-status status-${proof.status.toLowerCase()}`}>{proof.status}</span></td><td data-label="REVIEW PROGRESS">{proof.completed_reviews}/{proof.reviewer_quorum} completed · {proof.assigned_reviewers} open</td><td data-label="ASSIGN"><select aria-label={`Assign reviewer to ${proof.title}`} defaultValue="" onChange={event => { if (event.target.value) void act({ action: "assign_reviewer", proofId: proof.id, reviewerId: event.target.value }); }}><option value="">Choose reviewer</option>{(data.reviewers ?? []).filter(r => r.enabled && r.pi_uid !== "").map(r => <option key={r.id} value={r.id}>{r.display_name} · {r.open_assignments} open</option>)}</select></td><td data-label="APPLICATION"><button className="login-button" disabled={openingProof} onClick={() => void openApplication(proof.id)}>{openingProof ? "OPENING…" : "OPEN APPLICATION"}</button></td></tr>)}</tbody></table></div>
             <div className="admin-reviewer"><small>Showing {(data.proofs ?? []).length} of {data.pagination?.total ?? data.stats?.total ?? 0} submitted applications</small><div><button className="login-button" disabled={busy || page <= 1} onClick={() => void refresh(page - 1)}>PREVIOUS</button> <button className="login-button" disabled={busy || page >= (data.pagination?.totalPages ?? 1)} onClick={() => void refresh(page + 1)}>NEXT</button></div></div>
           </section>
+          <AdminEvidenceVault token={token} />
           </>}
           {application && <section ref={applicationPanelRef} className="panel admin-section"><div className="panel-head"><span className="panel-title">Full proof application</span><button className="login-button" onClick={() => { setApplication(null); setMessages([]); setMessageDraft(""); setError(""); setNotice(""); }}>← BACK TO APPLICATIONS</button></div>
             <div className="panel-kicker">{application.proof.id} · {application.proof.status}</div><h2>{application.proof.title}</h2><p>{application.proof.description}</p>
