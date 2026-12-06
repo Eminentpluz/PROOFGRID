@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { buildPremiumQuote } from "./premium-pricing";
+import { getPiNetworkForRequest, hasPiApiKeyForNetwork } from "./pi-network";
 
 describe("Premium Pi pricing", () => {
   it("keeps payment plus the 0.01 Pi network fee under the $5 cap", () => {
@@ -27,3 +28,24 @@ describe("Premium Pi pricing", () => {
     expect(quote.quoteExpiresAt - now).toBe(60_000);
   });
 });
+
+
+describe("Pi app network routing", () => {
+  it("routes the Mainnet hostname to Pi Network", () => {
+    const request = new Request("https://proofgrid-mainnet.vercel.app/api/premium/health");
+    expect(getPiNetworkForRequest(request)).toBe("Pi Network");
+  });
+
+  it("routes the Testnet hostname to Pi Testnet", () => {
+    const request = new Request("https://proofgrid-virid.vercel.app/api/premium/health");
+    expect(getPiNetworkForRequest(request)).toBe("Pi Testnet");
+  });
+
+  it("never reuses the Testnet API key for Mainnet", () => {
+    const previousTestnet = process.env.PI_API_KEY;
+    const previousMainnet = process.env.PI_MAINNET_API_KEY;
+    try {
+      process.env.PI_API_KEY = "testnet-only-key";
+      delete process.env.PI_MAINNET_API_KEY;
+      expect(hasPiApiKeyForNetwork("Pi Testnet")).toBe(true);
+      expect(hasPiApiKeyForNetwork("Pi Network")).toBe(false);...[truncated]

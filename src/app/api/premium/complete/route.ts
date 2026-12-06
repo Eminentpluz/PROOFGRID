@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
-import { getPremiumBearer, getPiPayment, grantPremiumEntitlement, piPlatformAction, validatePremiumPayment, verifyPremiumIdentity } from "@/lib/premium-server";
+import { getPiNetworkForRequest, getPremiumBearer, getPiPayment, grantPremiumEntitlement, piPlatformAction, validatePremiumPayment, verifyPremiumIdentity } from "@/lib/premium-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -20,18 +20,10 @@ export async function POST(request: Request) {
     if (!order || order.pi_uid !== identity.uid || (order.pi_payment_id && order.pi_payment_id !== body.paymentId)) {
       return NextResponse.json({ success: false, error: "This payment does not belong to the signed-in Pi account." }, { status: 403 });
     }
+    const network = getPiNetworkForRequest(request);
+    if (order.payment_network && order.payment_network !== network) return NextResponse.json({ success: false, error: "This order belongs to a different Pi network." }, { status: 409 });
     if (order.status === "COMPLETED") return NextResponse.json({ success: true, premium: true });
-    const payment = await getPiPayment(body.paymentId);
+    const payment = await getPiPayment(body.paymentId, network);
     validatePremiumPayment(payment, order, identity, body.txid);
     const completion = payment.status?.developer_completed && payment.transaction?.verified
-      ? payment
-      : await piPlatformAction(body.paymentId, "complete", body.txid);
-    const verified = completion.status?.developer_completed && completion.transaction?.verified
-      ? completion
-      : await getPiPayment(body.paymentId);
-    await grantPremiumEntitlement(body.orderId, verified, body.txid);
-    return NextResponse.json({ success: true, premium: true });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Pi has not confirmed payment completion." }, { status: 409 });
-  }
-}
+   ...[truncated]

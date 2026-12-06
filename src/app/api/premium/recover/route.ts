@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { getDbPool } from "@/lib/db";
-import { getPremiumBearer, getPiPayment, grantPremiumEntitlement, piPlatformAction, validatePremiumPayment, verifyPremiumIdentity } from "@/lib/premium-server";
+import { getPiNetworkForRequest, getPremiumBearer, getPiPayment, grantPremiumEntitlement, piPlatformAction, validatePremiumPayment, verifyPremiumIdentity } from "@/lib/premium-server";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -11,7 +11,8 @@ export async function POST(request: Request) {
   const body = await request.json().catch(() => null) as { paymentId?: string; txid?: string } | null;
   if (!body?.paymentId) return NextResponse.json({ success: false, error: "Payment identifier is missing." }, { status: 400 });
   try {
-    const payment = await getPiPayment(body.paymentId);
+    const network = getPiNetworkForRequest(request);
+    const payment = await getPiPayment(body.paymentId, network);
     const orderId = String(payment.metadata?.orderId ?? "");
     if (!orderId) throw new Error("No PROOFGRID order is linked to this Pi payment.");
     const result = await getDbPool().query(
@@ -20,19 +21,9 @@ export async function POST(request: Request) {
     );
     const order = result.rows[0];
     if (!order || order.pi_uid !== identity.uid) throw new Error("This incomplete payment does not belong to your Pi account.");
+    if (order.payment_network && order.payment_network !== network) throw new Error("This order belongs to a different Pi network.");
     if (order.status === "COMPLETED") return NextResponse.json({ success: true, premium: true });
     const txid = body.txid || payment.transaction?.txid;
     if (!txid) return NextResponse.json({ success: true, pending: true, message: "Payment is not yet submitted to the Pi blockchain." });
     validatePremiumPayment(payment, order, identity, txid);
-    const completion = payment.status?.developer_completed && payment.transaction?.verified
-      ? payment
-      : await piPlatformAction(body.paymentId, "complete", txid);
-    const verified = completion.status?.developer_completed && completion.transaction?.verified
-      ? completion
-      : await getPiPayment(body.paymentId);
-    await grantPremiumEntitlement(orderId, verified, txid);
-    return NextResponse.json({ success: true, premium: true });
-  } catch (error) {
-    return NextResponse.json({ success: false, error: error instanceof Error ? error.message : "Payment recovery failed." }, { status: 409 });
-  }
-}
+    const completion = payment.sta...[truncated]
