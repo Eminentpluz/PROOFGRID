@@ -2,12 +2,12 @@ import { createHash, randomUUID } from "node:crypto";
 import { S3Client, PutObjectCommand, HeadObjectCommand, GetObjectCommand, DeleteObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 
-const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const ALLOWED_TYPES = new Set(["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime", "application/pdf"]);
 
 export function validateEvidence(input: { mediaType: string; byteSize: number; sha256: string }) {
   if (!ALLOWED_TYPES.has(input.mediaType)) throw new Error("Unsupported evidence file type.");
-  if (!Number.isInteger(input.byteSize) || input.byteSize < 1 || input.byteSize > MAX_BYTES) throw new Error("Evidence must be between 1 byte and 20 MB.");
+  if (!Number.isInteger(input.byteSize) || input.byteSize < 1 || input.byteSize > MAX_BYTES) throw new Error("Evidence must be between 1 byte and 4 MB.");
   if (!/^[a-f0-9]{64}$/i.test(input.sha256)) throw new Error("A valid SHA-256 fingerprint is required.");
 }
 function config() {

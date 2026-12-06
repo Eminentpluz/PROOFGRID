@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 
 type Props = { proofId: string; accessToken: string; initialFile?: File };
-const MAX_BYTES = 20 * 1024 * 1024;
+const MAX_BYTES = 4 * 1024 * 1024;
 const ACCEPTED = ["image/jpeg", "image/png", "image/webp", "video/mp4", "video/quicktime", "application/pdf"];
 
 async function sha256(file: File) {
@@ -25,7 +25,7 @@ export default function EvidenceUpload({ proofId, accessToken, initialFile }: Pr
     setMessage("");
     try {
       if (!ACCEPTED.includes(file.type)) throw new Error("Choose a JPEG, PNG, WebP, MP4, MOV, or PDF file.");
-      if (file.size < 1 || file.size > MAX_BYTES) throw new Error("File must be 20 MB or smaller.");
+      if (file.size < 1 || file.size > MAX_BYTES) throw new Error("File must be 4 MB or smaller.");
 
       const digest = await sha256(file);
       const init = await fetch("/api/evidence/upload-url", {
@@ -95,7 +95,7 @@ export default function EvidenceUpload({ proofId, accessToken, initialFile }: Pr
     <section className="panel" style={{ marginTop: 20, padding: 20 }}>
       <div className="eyebrow">EVIDENCE VAULT</div>
       <h3>Attach supporting evidence</h3>
-      <p className="form-help">Private upload · server-side transfer · SHA-256 integrity check · Maximum 20 MB</p>
+      <p className="form-help">Private upload · server-side transfer · SHA-256 integrity check · Maximum 4 MB</p>
       <input
         type="file"
         accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf"

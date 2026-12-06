@@ -104,7 +104,7 @@ export default function SubmitProofPage() {
           <label>Supporting evidence notes<textarea name="evidenceNotes" minLength={10} maxLength={1500} required rows={3} placeholder="Describe the explorer link, transaction hash, contract, screenshot, document or other evidence you intend to attach." /></label>
           <label>Attach evidence file (optional)
             <input name="evidenceFile" type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf" onChange={(event) => setSelectedEvidenceFile(event.target.files?.[0] ?? null)} />
-            <span className="form-help">Images, videos or PDF · Maximum 20 MB. The file will be uploaded securely after your claim is registered.</span>
+            <span className="form-help">Images, videos or PDF · Maximum 4 MB on the current hosting plan. The file will be uploaded securely after your claim is registered.</span>
           </label>
           {selectedEvidenceFile && <p className="form-help">Selected: {selectedEvidenceFile.name} · {(selectedEvidenceFile.size / 1024 / 1024).toFixed(2)} MB</p>}
           <p className="form-help">Never upload seed phrases, private keys, passwords or personal identity documents.</p>
