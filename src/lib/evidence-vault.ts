@@ -43,11 +43,7 @@ export async function storeEvidenceObject(input: { key: string; proofId: string;
   }));
 }
 
-/**
- * Verify the actual stored bytes rather than relying on the optional S3
- * ChecksumSHA256 response field. Several S3-compatible providers omit that
- * field from HeadObject even when the upload succeeded.
- */
+/** Permanently remove an object from the private evidence bucket. */
 export async function deleteEvidenceObject(key: string) {
   const c = config();
   await client().send(new DeleteObjectCommand({ Bucket: c.bucket, Key: key }));
