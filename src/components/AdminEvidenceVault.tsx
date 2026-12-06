@@ -21,7 +21,7 @@ export default function AdminEvidenceVault({ token }: { token: string }) {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Evidence could not be loaded."); }
     finally { setBusy(false); }
   }, [token, tab]);
-  useEffect(() => { void load(tab); }, [token, tab]);
+  useEffect(() => { void load(tab); }, [load]);
   async function act(item: Item, action: "trash" | "restore" | "permanent") {
     if (working) return;
     if (action === "permanent" && !window.confirm("Permanently delete this stored evidence file? Its audit record will remain, but the file cannot be recovered.")) return;
@@ -37,7 +37,6 @@ export default function AdminEvidenceVault({ token }: { token: string }) {
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Evidence action failed."); }
     finally { setWorking(""); }
   }
-  const verifiedCount = items.filter(item => item.proof_status === "VERIFIED" && item.evidence_status === "AVAILABLE").length;
   return <section className="panel admin-section">
     <div className="panel-head"><span className="panel-title">Evidence management</span><span className="panel-kicker">ADMIN ONLY · PRIVATE FILES</span></div>
     <p className="empty-copy">All submitted evidence, verified files and the Recycle Bin are managed here. This workspace is not visible to public visitors or submitters.</p>
