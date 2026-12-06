@@ -7,6 +7,14 @@ import { storeEvidenceObject, validateEvidence } from "@/lib/evidence-vault";
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
 
+function errorDetails(error: unknown) {
+  if (error instanceof Error) {
+    const value = error as Error & { name?: string; Code?: string; code?: string; $metadata?: { httpStatusCode?: number } };
+    return { name: value.name, message: value.message, code: value.code ?? value.Code, httpStatusCode: value.$metadata?.httpStatusCode };
+  }
+  return { message: String(error) };
+}
+
 export async function POST(request: Request, context: { params: Promise<{ id: string }> }) {
   const { id } = await context.params;
   if (!z.string().uuid().safeParse(id).success) {
@@ -63,8 +71,10 @@ export async function POST(request: Request, context: { params: Promise<{ id: st
       key: expected.storage_key, proofId: expected.proof_id, mediaType: metadata.mediaType,
       byteSize: metadata.byteSize, sha256: metadata.sha256, body: bytes,
     });
+    console.info("[evidence-upload] stored", { evidenceId: id, byteSize: metadata.byteSize, mediaType: metadata.mediaType });
     return NextResponse.json({ success: true, uploaded: true });
-  } catch {
+  } catch (error) {
+    console.error("[evidence-upload] failed", { evidenceId: id, ...errorDetails(error) });
     return NextResponse.json({ success: false, error: "Private storage could not accept the file. Please try again." }, { status: 503 });
   } finally {
     db.release();
