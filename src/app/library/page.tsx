@@ -115,13 +115,15 @@ export default function EvidenceLibraryPage() {
 
   async function download(item: EvidenceItem) {
     if (!token) return;
+    const popup = window.open("about:blank", "_blank");
+    if (!popup) { setError("Allow pop-ups to open this private evidence file."); return; }
     setWorkingId(item.id); setError("");
     try {
       const response = await fetch("/api/evidence/" + item.id, { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
       const data = await response.json();
       if (!response.ok || !data.success || !data.url) throw new Error(data.error ?? "Download link could not be created.");
-      window.open(data.url, "_blank", "noopener,noreferrer");
-    } catch (cause) { setError(cause instanceof Error ? cause.message : "Could not open file."); }
+      popup.location.href = data.url;
+    } catch (cause) { popup.close(); setError(cause instanceof Error ? cause.message : "Could not open file."); }
     finally { setWorkingId(""); }
   }
 
