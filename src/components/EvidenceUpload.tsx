@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { initializePiSDK } from "@/lib/pi-client";
 
 type Props = { proofId: string; initialFile?: File };
@@ -17,9 +17,10 @@ export default function EvidenceUpload({ proofId, initialFile }: Props) {
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
   const [error, setError] = useState("");
+  const autoUploadStarted = useRef(false);
 
-  async function upload() {
-    if (!file) return;
+  const upload = useCallback(async () => {
+    if (!file || busy) return;
     setBusy(true); setError(""); setMessage("");
     try {
       if (!ACCEPTED.includes(file.type)) throw new Error("Choose a JPEG, PNG, WebP, MP4, MOV, or PDF file.");
@@ -47,23 +48,31 @@ export default function EvidenceUpload({ proofId, initialFile }: Props) {
       });
       const verified = await complete.json();
       if (!complete.ok || !verified.success) throw new Error(verified.error || "Upload integrity check failed.");
-      setMessage("Evidence stored privately and integrity-checked. SHA-256: " + verified.evidence.sha256);
+      setMessage("Evidence uploaded and verified successfully.");
       setFile(null);
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Evidence upload failed.");
     } finally { setBusy(false); }
-  }
+  }, [file, busy, proofId]);
+
+  useEffect(() => {
+    if (initialFile && file && !autoUploadStarted.current) {
+      autoUploadStarted.current = true;
+      void upload();
+    }
+  }, [initialFile, file, upload]);
 
   return (
     <section className="panel" style={{ marginTop: 20, padding: 20 }}>
       <div className="eyebrow">EVIDENCE VAULT</div>
       <h3>Attach supporting evidence</h3>
       <p className="form-help">Private upload · server-side transfer · SHA-256 integrity check · Maximum 20 MB</p>
-      <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf" onChange={(event) => setFile(event.target.files?.[0] ?? null)} />
+      <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,application/pdf" onChange={(event) => { setFile(event.target.files?.[0] ?? null); autoUploadStarted.current = false; setMessage(""); setError(""); }} />
       {file && <p className="form-help">{file.name} · {(file.size / 1024 / 1024).toFixed(2)} MB</p>}
+      {busy && <p className="form-help" role="status">Uploading and verifying your selected file…</p>}
       {error && <p className="error" role="alert">{error}</p>}
       {message && <p className="form-help" role="status">{message}</p>}
-      <button className="submit-button" type="button" disabled={!file || busy} onClick={upload}>{busy ? "UPLOADING & VERIFYING..." : "UPLOAD PRIVATE EVIDENCE"}</button>
+      <button className="submit-button" type="button" disabled={!file || busy} onClick={() => void upload()}>{busy ? "UPLOADING & VERIFYING..." : "RETRY / UPLOAD EVIDENCE"}</button>
     </section>
   );
 }
