@@ -86,7 +86,7 @@ export default function SubmitProofPage() {
         <div className="eyebrow">CONTRIBUTE TO THE PROOF NETWORK</div>
         <h1>Submit a proof.</h1>
         <p className="hero-copy">Document a specific, observable Web3 claim. Pi identity is verified on the server before the claim is saved.</p>
-        <div className="form-notice">STAGING ONLY · TEST PI · Do not submit private keys, seed phrases, passwords or personally identifying information.</div>
+        <div className="form-notice">{isMainnet ? "PI MAINNET · Use your Pi Mainnet account. Do not submit private keys, seed phrases, passwords or personally identifying information." : "PI TESTNET · Test environment. Do not submit private keys, seed phrases, passwords or personally identifying information."}</div>
 
         <form className="proof-form panel" onSubmit={handleSubmit}>
           <label>Claim title<input name="title" minLength={5} maxLength={160} required placeholder="e.g. A protocol upgrade is live on the stated network" /></label>
