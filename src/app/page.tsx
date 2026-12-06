@@ -57,7 +57,6 @@ export default function HomePage() {
           <a className="pg-nav-item active" href="#overview"><span>◫</span> Overview</a>
           <a className="pg-nav-item" href="#profile"><span>◎</span> My profile</a>
           <Link className="pg-nav-item" href="/submit"><span>＋</span> Submit a proof</Link>
-          <Link className="pg-nav-item" href="/premium"><span>✦</span> Premium</Link>
         </nav>
         <div className="pg-side-label pg-side-label-spaced">PROOF NETWORK</div>
         <nav className="pg-nav" aria-label="Proof network">
@@ -88,7 +87,6 @@ export default function HomePage() {
               <p>Turn real-world observations into independently reviewed, reusable proofs. Evidence first. Human consensus. Auditable outcomes.</p>
               <div className="pg-hero-actions">
                 <Link className="pg-primary-btn" href="/submit">＋ <span>Submit a proof</span> <b>↗</b></Link>
-                <Link className="pg-secondary-btn" href="/premium">✦ <span>Unlock Premium</span> <b>↗</b></Link>
               </div>
             </div>
             <div className="pg-orbit-art" data-active={Boolean(network?.stats.underReview || network?.stats.verifiedProofs)} aria-hidden="true">
@@ -146,7 +144,6 @@ export default function HomePage() {
         <a className="selected" href="#overview"><span>◫</span><small>Home</small></a>
         <Link href="/submit"><span>＋</span><small>Submit</small></Link>
         <a href="#categories"><span>▦</span><small>Explore</small></a>
-        <Link href="/premium"><span>✦</span><small>Premium</small></Link>
       </nav>
     </main>
   );
