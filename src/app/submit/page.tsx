@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import type { FormEvent } from "react";
 import Link from "next/link";
 import EvidenceUpload from "@/components/EvidenceUpload";
@@ -23,6 +23,11 @@ export default function SubmitProofPage() {
   const [customCategory, setCustomCategory] = useState("");
   const [selectedEvidenceFile, setSelectedEvidenceFile] = useState<File | null>(null);
   const [accessToken, setAccessToken] = useState("");
+  const [isMainnet, setIsMainnet] = useState(false);
+
+  useEffect(() => {
+    setIsMainnet(window.location.hostname === "proofgrid-mainnet.vercel.app");
+  }, []);
 
   async function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -74,7 +79,7 @@ export default function SubmitProofPage() {
     <main className="shell">
       <header className="topbar">
         <Link className="brand" href="/"><img className="brand-mark" src="/proofgrid-mark.svg" alt="" /><span>PROOFGRID</span></Link>
-        <div className="library-top-actions"><span className="network-pill"><i className="dot" /> PI TESTNET</span>{accessToken && <SubmitterNotificationBell token={accessToken} />}<Link className="login-button library-submit-link" href="/my-submissions">MY SUBMISSIONS</Link></div>
+        <div className="library-top-actions"><span className="network-pill"><i className="dot" /> PI {isMainnet ? "MAINNET" : "TESTNET"}</span>{accessToken && <SubmitterNotificationBell token={accessToken} />}<Link className="login-button library-submit-link" href="/my-submissions">MY SUBMISSIONS</Link></div>
       </header>
       <section className="form-wrap">
         <Link className="back-link" href="/">← Back to overview</Link>
@@ -117,7 +122,7 @@ export default function SubmitProofPage() {
           <EvidenceUpload proofId={result.proof.id} accessToken={accessToken} initialFile={selectedEvidenceFile ?? undefined} />
         </section>}
       </section>
-      <footer className="footer"><span>PROOFGRID · EVIDENCE FIRST</span><span>PI STAGING / TESTNET</span></footer>
+      <footer className="footer"><span>PROOFGRID · EVIDENCE FIRST</span><span>{isMainnet ? "PI MAINNET" : "PI STAGING / TESTNET"}</span></footer>
     </main>
   );
 }
