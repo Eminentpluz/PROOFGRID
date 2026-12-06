@@ -1,5 +1,5 @@
 "use client";
-import { useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import Link from "next/link";
 
 type Notice = { id: string; proofId: string; proofTitle: string; senderName: string; message: string; createdAt: string; readAt: string | null };
@@ -7,16 +7,22 @@ export default function SubmitterNotificationBell({ token }: { token: string }) 
   const [items, setItems] = useState<Notice[]>([]);
   const [open, setOpen] = useState(false);
   const [error, setError] = useState("");
-  const load = async () => {
+  const load = useCallback(async () => {
     if (!token) return;
     try {
       const response = await fetch("/api/notifications", { headers: { Authorization: "Bearer " + token }, cache: "no-store" });
       const data = await response.json();
       if (!response.ok || !data.success) throw new Error(data.error ?? "Notifications unavailable.");
       setItems(data.notifications ?? []);
+      setError("");
     } catch (cause) { setError(cause instanceof Error ? cause.message : "Notifications unavailable."); }
-  };
-  useEffect(() => { void load(); }, [token]);
+  }, [token]);
+  useEffect(() => {
+    void load();
+    const timer = window.setInterval(() => void load(), 30000);
+    window.addEventListener("focus", load);
+    return () => { window.clearInterval(timer); window.removeEventListener("focus", load); };
+  }, [load]);
   async function openNotice(item: Notice) {
     if (!item.readAt) {
       await fetch("/api/notifications", { method: "PATCH", headers: { "Content-Type": "application/json", Authorization: "Bearer " + token }, body: JSON.stringify({ messageIds: [item.id] }) }).catch(() => undefined);
