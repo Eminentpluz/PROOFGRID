@@ -29,7 +29,7 @@ export default function PremiumPage() {
   const [accessToken, setAccessToken] = useState("");
 
   async function api(path: string, token: string, payload?: Record<string, unknown>): Promise<ApiData> {
-    const response = await fetch(path, {
+    const response = await fetch(new URL(path, window.location.origin).toString(), {
       method: payload ? "POST" : "GET",
       headers: { Authorization: "Bearer " + token, ...(payload ? { "Content-Type": "application/json" } : {}) },
       body: payload ? JSON.stringify(payload) : undefined,
@@ -41,9 +41,11 @@ export default function PremiumPage() {
   }
 
   async function connectAndGetQuote() {
+    let stage = "Loading Pi SDK";
     setBusy(true); setError(""); setMessage(""); setQuote(null);
     try {
       const pi = await initializePiSDK();
+      stage = "Authenticating Pi account";
       let token = "";
       const incompletePayments: PiPaymentDTO[] = [];
       const auth = await pi.authenticate(["username", "payments"], (payment) => {
@@ -57,6 +59,7 @@ export default function PremiumPage() {
       });
       token = auth.accessToken;
       setAccessToken(token);
+      stage = "Checking Premium account status";
       const status = await api("/api/premium/status", token);
       if (status.premium) { setPremium(true); setMessage("Premium is already active on this Pi account."); return; }
 
@@ -69,13 +72,14 @@ export default function PremiumPage() {
         }
       }
 
+      stage = "Creating Premium price quote";
       const nextQuote = await api("/api/premium/quote", token, {}) as Quote;
       if (nextQuote.alreadyPremium) { setPremium(true); setMessage("Premium is already active on this Pi account."); return; }
       if (!nextQuote.orderId || !nextQuote.quoteExpiresAt) throw new Error("A valid Pi price quote could not be created.");
       setQuote(nextQuote);
       setMessage("Review the exact Pi amount and estimated network fee below. Payment will not start until you confirm.");
     } catch (cause) {
-      setError(cause instanceof Error ? cause.message : "Could not connect to Pi.");
+      setError(`${stage}: ${cause instanceof Error ? cause.message : "Could not connect to Pi."}`);
     } finally { setBusy(false); }
   }
 
