@@ -134,7 +134,7 @@ export default function PremiumPage() {
           <div className="premium-kicker">PROOFGRID · LIFETIME ACCESS</div>
           <h1>More trust.<br />More capability.</h1>
           <p>Unlock Premium with one Pi payment. No subscription and no recurring charges.</p>
-          <div className="premium-price">Up to $5 <small>· one-time · paid in Pi</small></div>
+          <div className="premium-price">Up to $0.50 <small>· one-time · paid in Pi</small></div>
           <ul className="premium-benefits">
             <li><b>✓</b> One-time lifetime Premium entitlement</li>
             <li><b>✓</b> Pi-denominated checkout using a fresh price quote</li>
@@ -148,7 +148,7 @@ export default function PremiumPage() {
           {error && <p className="premium-message premium-error" role="alert">{error}</p>}
           {message && <p className="premium-message" role="status">{message}</p>}
           {(health?.success === false || health?.piApiConfigured === false) && <p className="premium-message premium-error">Premium payments are not configured on this deployment yet. The Pi API key and payment database must both be ready.</p> }
-          <p className="premium-fine">The PROOFGRID payment amount is capped at $5 USD equivalent. The final Pi amount is shown by the Pi wallet before approval. Testnet Pi has no real-world value.</p>
+          <p className="premium-fine">The PROOFGRID payment amount is capped at $0.50 USD equivalent. The final Pi amount is shown by the Pi wallet before approval. Testnet Pi has no real-world value.</p>
           <div className="premium-network">{health?.piNetwork || "CHECKING PI NETWORK"} · PAYMENT SYSTEM STATUS</div>
         </section>
       </div>
