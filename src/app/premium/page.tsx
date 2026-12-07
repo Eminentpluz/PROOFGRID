@@ -12,7 +12,7 @@ type PiAuth = { accessToken: string; user: { uid: string; username: string } };
 type IncompletePayment = { identifier?: string; id?: string; transaction?: { txid?: string } | null };
 
 export default function PremiumPage() {
-  const [health, setHealth] = useState<{ success: boolean; piNetwork?: string } | null>(null);
+  const [health, setHealth] = useState<{ success: boolean; piNetwork?: string; piApiConfigured?: boolean } | null>(null);
   const [auth, setAuth] = useState<PiAuth | null>(null);
   const [premium, setPremium] = useState(false);
   const [busy, setBusy] = useState(false);
@@ -142,12 +142,12 @@ export default function PremiumPage() {
             <li><b>✓</b> Recoverable checkout if the app closes mid-payment</li>
           </ul>
           {premium ? <div className="premium-message">Premium is active for @{auth?.user.username || "your Pi account"}.</div> :
-            <button className="premium-cta" onClick={checkout} disabled={busy || health?.success === false}>
+            <button className="premium-cta" onClick={checkout} disabled={busy || health?.success === false || health?.piApiConfigured === false}>
               {busy ? "PROCESSING…" : auth ? "PAY ONCE WITH PI" : "CONNECT PI TO CONTINUE"}
             </button>}
           {error && <p className="premium-message premium-error" role="alert">{error}</p>}
           {message && <p className="premium-message" role="status">{message}</p>}
-          {health?.success === false && <p className="premium-message premium-error">Premium payments are not configured on this deployment yet.</p>}
+          {(health?.success === false || health?.piApiConfigured === false) && <p className="premium-message premium-error">Premium payments are not configured on this deployment yet. The Pi API key and payment database must both be ready.</p> }
           <p className="premium-fine">The PROOFGRID payment amount is capped at $5 USD equivalent. The final Pi amount is shown by the Pi wallet before approval. Testnet Pi has no real-world value.</p>
           <div className="premium-network">{health?.piNetwork || "CHECKING PI NETWORK"} · PAYMENT SYSTEM STATUS</div>
         </section>
