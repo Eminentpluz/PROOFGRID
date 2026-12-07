@@ -49,10 +49,12 @@ export default function PremiumPage() {
     setBusy(true); setError(""); setMessage("");
     try {
       const pi = await initializePiSDK();
+      let incompletePayment: IncompletePayment | null = null;
       const result = await pi.authenticate(["username", "payments"], (payment) => {
-        void recover(auth?.accessToken || "", payment);
+        incompletePayment = payment;
       });
       setAuth(result);
+      if (incompletePayment) void recover(result.accessToken, incompletePayment);
       const status = await fetch("/api/premium/status", {
         headers: { Authorization: "Bearer " + result.accessToken }, cache: "no-store",
       });
@@ -77,6 +79,7 @@ export default function PremiumPage() {
       if (quote.alreadyPremium) { setPremium(true); return; }
       if (!quote.orderId || typeof quote.amountPi !== "number") throw new Error("The payment quote is incomplete.");
 
+      setMessage("Quote ready: " + quote.amountPi.toFixed(7) + " Pi for PROOFGRID Premium. Confirm in your Pi wallet.");
       const pi = await initializePiSDK();
       await new Promise<void>((resolve, reject) => {
         pi.createPayment({
