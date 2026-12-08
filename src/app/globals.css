@@ -805,3 +805,41 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
     -webkit-line-clamp: 2;
   }
 }
+
+
+/* Mobile notification panel: anchor to the viewport, not the overflowing header row */
+.pg-notification-wrap { position:relative; z-index:1000; }
+.pg-notification-popover {
+  position:fixed;
+  top:calc(env(safe-area-inset-top, 0px) + 88px);
+  right:12px;
+  left:auto;
+  width:min(360px, calc(100vw - 24px));
+  max-width:calc(100vw - 24px);
+  max-height:min(420px, calc(100dvh - env(safe-area-inset-top, 0px) - 104px));
+  overflow-x:hidden;
+  overflow-y:auto;
+  padding:12px;
+  border:1px solid rgba(196,181,253,.28);
+  border-radius:14px;
+  background:#100d1a;
+  color:#fbfaff;
+  box-shadow:0 20px 56px rgba(0,0,0,.82);
+  isolation:isolate;
+  z-index:1001;
+}
+.pg-notification-item,
+.pg-notification-content,
+.pg-notification-context,
+.pg-notification-proof,
+.pg-notification-preview { min-width:0; max-width:100%; }
+.pg-notification-empty { margin:0; padding:14px 8px; line-height:1.55; }
+@media (max-width:480px) {
+  .pg-notification-popover {
+    top:calc(env(safe-area-inset-top, 0px) + 76px);
+    right:10px;
+    width:calc(100vw - 20px);
+    max-width:calc(100vw - 20px);
+    max-height:calc(100dvh - env(safe-area-inset-top, 0px) - 92px);
+  }
+}
