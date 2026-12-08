@@ -742,3 +742,66 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
   .admin-message-panel .admin-reviewer { gap:7px; }
   .admin-message-panel .admin-reviewer>small { font-size:8px; }
 }
+
+
+/* Final notification preview sizing and overflow safeguards */
+.pg-notification-popover {
+  width: min(370px, calc(100vw - 24px));
+  max-height: min(440px, calc(100dvh - 110px));
+  padding: 9px;
+}
+.pg-notification-item {
+  gap: 8px;
+  padding: 10px 7px;
+}
+.pg-notification-content {
+  display: grid;
+  flex: 1;
+  min-width: 0;
+  gap: 5px;
+}
+.pg-notification-context {
+  min-width: 0;
+}
+.pg-notification-context time {
+  white-space: nowrap;
+}
+.pg-notification-proof {
+  display: -webkit-box;
+  min-width: 0;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 1;
+}
+.pg-notification-preview {
+  display: -webkit-box;
+  min-width: 0;
+  max-width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  font-size: 11px !important;
+  line-height: 1.45;
+}
+.pg-notification-open {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  width: fit-content;
+}
+@media (max-width: 480px) {
+  .pg-notification-popover {
+    right: -44px;
+    width: min(340px, calc(100vw - 20px));
+  }
+  .pg-notification-item {
+    padding: 9px 6px;
+  }
+  .pg-notification-preview {
+    font-size: 10px !important;
+    -webkit-line-clamp: 2;
+  }
+}
