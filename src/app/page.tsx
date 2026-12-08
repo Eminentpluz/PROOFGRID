@@ -156,6 +156,7 @@ export default function HomePage() {
         <a className="selected" href="#overview"><span>◫</span><small>Home</small></a>
         <Link href="/submit"><span>＋</span><small>Submit</small></Link>
         <Link href="/my-submissions"><span>▤</span><small>My proofs</small></Link>
+        <Link href="/premium"><span>✦</span><small>Premium</small></Link>
         <a href="#categories"><span>▦</span><small>Explore</small></a>
       </nav>
     </main>
