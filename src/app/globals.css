@@ -868,3 +868,30 @@ a:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible,te
 .pg-notification-popover .pg-notification-item.unread {
   background-color: rgba(255, 255, 255, .055);
 }
+
+
+/* Make each notification detail card opaque, not just the dropdown shell */
+.pg-notification-popover,
+.pg-notification-popover * { opacity:1 !important; }
+.pg-notification-popover .pg-notification-item {
+  background:#1b1530 !important;
+  background-color:#1b1530 !important;
+  color:#fbfaff !important;
+  border:1px solid rgba(196,181,253,.18) !important;
+  border-radius:10px !important;
+  margin:7px 0 !important;
+}
+.pg-notification-popover .pg-notification-item.unread {
+  background:#261b40 !important;
+  background-color:#261b40 !important;
+  border-color:rgba(196,181,253,.34) !important;
+}
+.pg-notification-popover .pg-notification-content,
+.pg-notification-popover .pg-notification-context,
+.pg-notification-popover .pg-notification-proof,
+.pg-notification-popover .pg-notification-preview,
+.pg-notification-popover .pg-notification-open {
+  background-color:transparent !important;
+  color:#fbfaff !important;
+}
+.pg-notification-popover .pg-notification-preview { color:#e2dced !important; }
